@@ -1,0 +1,56 @@
+<script>
+  /**
+   * WasteModal.html — Modal บันทึกของเสีย เรียกใช้ได้จากทุกหน้าผ่าน openWasteModal()
+    * รายการประเภทของเสียต้องตรงกับ WASTE_REASONS ใน Config.gs เสมอ
+     */
+     var WASTE_REASONS_CLIENT = ['เมล็ดหก', 'ใช้ปรับเครื่องบด', 'ใช้ทดลองสูตร', 'เมล็ดเสื่อมคุณภาพ', 'โอนให้สาขาอื่น', 'อื่น ๆ'];
+
+     function openWasteModal(preselectBeanId) {
+       var html = '' +
+           '<div class="modal-title">🗑️ บันทึกของเสีย</div>' +
+               '<div class="form-group"><label class="form-label">ชนิดเมล็ดกาแฟ</label><div class="searchable-select" id="waste-bean-select"></div></div>' +
+                   '<div class="form-group"><label class="form-label">ประเภทของเสีย</label>' +
+                       '<select class="form-control" id="waste-type-select">' +
+                           WASTE_REASONS_CLIENT.map(function (r) { return '<option value="' + r + '">' + r + '</option>'; }).join('') +
+                               '</select></div>' +
+                                   '<div class="form-group"><label class="form-label">น้ำหนัก (กรัม)</label>' +
+                                       '<input class="form-control" type="number" min="0" step="1" id="waste-weight-input" placeholder="0">' +
+                                           '<div id="waste-weight-quick-anchor"></div>' +
+                                               '<div class="weight-display" id="waste-weight-display">0 g</div></div>' +
+                                                   '<div class="form-group"><label class="form-label">หมายเหตุ (ไม่บังคับ)</label>' +
+                                                       '<textarea class="form-control" id="waste-note-input" rows="2"></textarea></div>' +
+                                                           '<div class="modal-actions">' +
+                                                               '<button class="btn btn-secondary" onclick="closeModal()">ยกเลิก</button>' +
+                                                                   '<button class="btn btn-danger" id="waste-submit-btn">บันทึกของเสีย</button>' +
+                                                                       '</div>';
+                                                                         showModal(html);
+
+                                                                           var beanSelect = initSearchableBeanSelect('waste-bean-select', App.activeBeans, null, 'เลือกชนิดเมล็ดกาแฟ');
+                                                                             if (preselectBeanId) beanSelect.setValue(preselectBeanId);
+
+                                                                               var weightInput = document.getElementById('waste-weight-input');
+                                                                                 initWeightQuickButtons(weightInput, [50, 100, 500]);
+                                                                                   weightInput.addEventListener('input', function () {
+                                                                                       document.getElementById('waste-weight-display').textContent = fmtWeight(weightInput.value);
+                                                                                         });
+
+                                                                                           document.getElementById('waste-submit-btn').addEventListener('click', function () {
+                                                                                               var payload = {
+                                                                                                     beanId: beanSelect.getValue(),
+                                                                                                           weightGram: Number(weightInput.value),
+                                                                                                                 wasteType: document.getElementById('waste-type-select').value,
+                                                                                                                       note: document.getElementById('waste-note-input').value
+                                                                                                                           };
+                                                                                                                               if (!payload.beanId) { toast('กรุณาเลือกชนิดเมล็ดกาแฟ', 'error'); return; }
+                                                                                                                                   if (!payload.weightGram || payload.weightGram <= 0) { toast('กรุณากรอกน้ำหนักของเสีย', 'error'); return; }
+
+                                                                                                                                       var btn = document.getElementById('waste-submit-btn');
+                                                                                                                                           callServerWithFeedback('recordWaste', [payload], { button: btn }).then(function (result) {
+                                                                                                                                                 closeModal();
+                                                                                                                                                       toast(result.message, 'success');
+                                                                                                                                                             if (window.Pages.dashboard) window.Pages.dashboard.refresh();
+                                                                                                                                                                 }).catch(function () {});
+                                                                                                                                                                   });
+                                                                                                                                                                   }
+                                                                                                                                                                   </script>
+                                                                                                                                                                   
