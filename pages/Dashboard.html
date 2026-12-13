@@ -1,0 +1,71 @@
+<section class="page-section" id="page-dashboard">
+    <div class="section-header">
+        <h2>📊 ภาพรวมวันนี้</h2>
+            <span id="dashboard-date" style="font-size:13px;color:var(--color-text-muted);"></span>
+              </div>
+
+                <div class="btn-grid" style="margin-bottom:18px;">
+                    <button class="btn btn-primary" onclick="navigateTo('receiveStock')"><span class="icon">📦</span>รับสินค้าเข้า</button>
+                        <button class="btn btn-primary" onclick="navigateTo('openBag')"><span class="icon">🎒</span>เปิดถุงใหม่</button>
+                            <button class="btn btn-primary" onclick="navigateTo('dailyClosing')"><span class="icon">🌙</span>บันทึกปิดร้าน</button>
+                                <button class="btn btn-secondary" onclick="openWasteModal()"><span class="icon">🗑️</span>บันทึกของเสีย</button>
+                                    <button class="btn btn-secondary" onclick="navigateTo('stockCount')"><span class="icon">⚖️</span>ตรวจนับสต๊อกจริง</button>
+                                        <button class="btn btn-secondary" onclick="navigateTo('weeklyReport')"><span class="icon">📊</span>ดูรายงานสัปดาห์</button>
+                                            <button class="btn btn-outline" onclick="navigateTo('purchaseOrder')" style="grid-column: span 2;"><span class="icon">🧮</span>คำนวณยอดสั่งซื้อ</button>
+                                              </div>
+
+                                                <div id="dashboard-body">
+                                                    <div class="loading-overlay"><span class="spinner"></span> กำลังโหลดข้อมูล...</div>
+                                                      </div>
+                                                      </section>
+
+                                                      <script>
+                                                      (function () {
+                                                        var STATUS_LABEL = { GREEN: 'สต๊อกเพียงพอ', YELLOW: 'ใกล้ถึงจุดสั่ง', RED: 'ควรสั่งซื้อ', GRAY: 'หยุดใช้งาน' };
+
+                                                          function render() {
+                                                              var body = document.getElementById('dashboard-body');
+                                                                  body.innerHTML = '<div class="loading-overlay"><span class="spinner"></span> กำลังโหลดข้อมูล...</div>';
+
+                                                                      callServer('getDashboardData').then(function (data) {
+                                                                            document.getElementById('dashboard-date').textContent = fmtDateThai(data.today) +
+                                                                                    ' (รอบสัปดาห์ ' + fmtDateThai(data.weekRange.start) + ' - ' + fmtDateThai(data.weekRange.end) + ')';
+
+                                                                                          if (!data.beans.length) {
+                                                                                                  body.innerHTML = '<div class="empty-state"><div class="icon">🫘</div>ยังไม่มีเมล็ดกาแฟที่เปิดใช้งาน<br>กรุณาเพิ่มเมล็ดในหน้า "จัดการเมล็ด" ก่อน</div>';
+                                                                                                          return;
+                                                                                                                }
+
+                                                                                                                      body.innerHTML = data.beans.map(function (b) {
+                                                                                                                              var status = b.status || 'GRAY';
+                                                                                                                                      var orderHint = (status === 'RED' || status === 'YELLOW') && b.recommendedOrderBags > 0
+                                                                                                                                                ? '<div class="bean-card-order">💡 ระบบแนะนำให้สั่งเพิ่มประมาณ <strong>' + b.recommendedOrderBags + ' ถุง</strong></div>' : '';
+                                                                                                                                                        return '' +
+                                                                                                                                                                  '<div class="card bean-card status-' + status + '">' +
+                                                                                                                                                                            '<div class="bean-card-head">' +
+                                                                                                                                                                                      '<div><div class="name">' + escapeHtml_(b.beanName) + '</div><div class="roast">' + escapeHtml_(b.roastLevel || '') + '</div></div>' +
+                                                                                                                                                                                                '<span class="status-pill status-' + status + '">' + STATUS_LABEL[status] + '</span>' +
+                                                                                                                                                                                                          '</div>' +
+                                                                                                                                                                                                                    '<div class="bean-card-stats">' +
+                                                                                                                                                                                                                              statRow_('สต๊อกคงเหลือทั้งหมด', fmtWeight(b.totalStockGram)) +
+                                                                                                                                                                                                                                        statRow_('ถุงที่ยังไม่เปิด', b.unopenedBags + ' ถุง') +
+                                                                                                                                                                                                                                                  statRow_('เปิดใช้งาน (หม้อบด)', fmtWeight(b.grinderHopperGram)) +
+                                                                                                                                                                                                                                                            statRow_('กระปุกทึบแสง', fmtWeight(b.opaqueContainerGram)) +
+                                                                                                                                                                                                                                                                      statRow_('ยอดใช้วันนี้', fmtWeight(b.usageTodayGram)) +
+                                                                                                                                                                                                                                                                                statRow_('ยอดใช้ (เสาร์-วันนี้)', fmtWeight(b.usageWeekToDateGram)) +
+                                                                                                                                                                                                                                                                                          '</div>' +
+                                                                                                                                                                                                                                                                                                    orderHint +
+                                                                                                                                                                                                                                                                                                              '</div>';
+                                                                                                                                                                                                                                                                                                                    }).join('');
+                                                                                                                                                                                                                                                                                                                        }).catch(function (err) {
+                                                                                                                                                                                                                                                                                                                              body.innerHTML = '<div class="error-banner">โหลดข้อมูล Dashboard ไม่สำเร็จ: ' + escapeHtml_(extractErrorMessage_(err)) + '</div>';
+                                                                                                                                                                                                                                                                                                                                  });
+                                                                                                                                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                                                                                                                                      function statRow_(label, value) {
+                                                                                                                                                                                                                                                                                                                                          return '<div><div class="stat-label">' + label + '</div><div class="stat-value">' + value + '</div></div>';
+                                                                                                                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                                                                                                              window.Pages.dashboard = { init: render, refresh: render };
+                                                                                                                                                                                                                                                                                                                                              })();
+                                                                                                                                                                                                                                                                                                                                              </script>
