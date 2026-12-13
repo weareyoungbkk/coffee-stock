@@ -2,146 +2,181 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ระบบจัดการสต๊อกเมล็ดกาแฟ</title>
 <style>
-  :root { --brand:#6f4e37; --brand-dark:#4e3626; --bg:#f6f1ec; --line:#e2d8cf; --danger:#c62828; --ok:#2e7d32; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:#2b2118; }
-  .hidden { display:none !important; }
-  .center { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; width:100%; max-width:400px; box-shadow:0 4px 16px rgba(0,0,0,.06); }
-  h1 { font-size:20px; margin:0 0 4px; } .sub { color:#7a6a5d; font-size:14px; margin:0 0 16px; }
-  .tabs { display:flex; gap:8px; margin-bottom:16px; }
-  .tab { flex:1; padding:10px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-size:15px; }
-  .tab.active { background:var(--brand); color:#fff; border-color:var(--brand); }
-  label { display:block; font-size:14px; margin:12px 0 4px; }
-  input, select { width:100%; padding:11px; font-size:16px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  .pw-wrap { position:relative; } .pw-wrap input { padding-right:76px; }
-  .pw-toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); border:0; background:none; color:var(--brand); cursor:pointer; font-size:14px; padding:6px 8px; }
-  button.primary { width:100%; margin-top:18px; padding:12px; font-size:16px; border:0; border-radius:8px; background:var(--brand); color:#fff; cursor:pointer; }
-  button.primary:disabled { opacity:.6; }
-  button.small { padding:6px 10px; font-size:13px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
-  button.small.save { background:var(--brand); color:#fff; border-color:var(--brand); }
-  .hint { font-size:13px; color:#7a6a5d; margin-top:12px; }
-  .topbar { display:flex; justify-content:space-between; align-items:center; background:var(--brand-dark); color:#fff; padding:12px 16px; gap:8px; flex-wrap:wrap; }
-  .badge { background:rgba(255,255,255,.2); border-radius:999px; padding:2px 10px; font-size:12px; margin-left:6px; }
-  .topbar button { background:none; border:1px solid rgba(255,255,255,.5); color:#fff; border-radius:6px; padding:6px 10px; cursor:pointer; }
-  .nav { display:flex; gap:8px; padding:12px 16px 0; }
-  .nav button { padding:8px 14px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; }
-  .nav button.active { background:var(--brand); color:#fff; border-color:var(--brand); }
-  main { padding:16px; max-width:900px; margin:0 auto; }
-  .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { text-align:left; padding:10px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
-  td select { padding:6px; font-size:14px; }
-  td input[type=checkbox] { width:20px; height:20px; }
-  .actions { display:flex; gap:6px; flex-wrap:wrap; }
-  .tag-wait { color:#b26a00; font-size:12px; }
-  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#333; color:#fff; padding:10px 16px; border-radius:8px; z-index:99; opacity:0; transition:opacity .2s; max-width:90vw; pointer-events:none; }
-  #toast.show { opacity:1; } #toast.err { background:var(--danger); } #toast.ok { background:var(--ok); }
-  .scroll-x { overflow-x:auto; }
+  /* สไตล์ของหน้าสมัคร/ล็อกอินเท่านั้น (ขอบเขตจำกัดเพื่อไม่ชนกับ pages/Styles.html) */
+  .hidden { display: none !important; }
+  #screen-loading, #screen-auth, #screen-pending { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; font-family: -apple-system, "Segoe UI", Tahoma, sans-serif; background: #f5f2ee; color: #2c2422; }
+  .auth-card { background: #fff; border: 1px solid #e6ded7; border-radius: 14px; padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .auth-card h1 { font-size: 20px; margin: 0 0 4px; }
+  .auth-card .sub { color: #7a6f68; font-size: 14px; margin: 0 0 16px; }
+  .auth-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
+  .auth-tab { flex: 1; padding: 10px; border: 1px solid #e6ded7; background: #fff; border-radius: 8px; cursor: pointer; font-size: 15px; }
+  .auth-tab.active { background: #6f4e37; color: #fff; border-color: #6f4e37; }
+  .auth-card label { display: block; font-size: 13px; font-weight: 700; margin: 14px 0 6px; }
+  .auth-card input { width: 100%; padding: 12px 14px; font-size: 16px; border: 1.5px solid #e6ded7; border-radius: 8px; background: #fff; }
+  .auth-card input:focus { outline: none; border-color: #6f4e37; }
+  .pw-wrap { position: relative; }
+  .pw-wrap input { padding-right: 70px; }
+  .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #6f4e37; cursor: pointer; font-size: 14px; padding: 8px; }
+  .auth-btn { width: 100%; margin-top: 18px; padding: 14px; font-size: 15px; font-weight: 700; border: 0; border-radius: 8px; background: #6f4e37; color: #fff; cursor: pointer; }
+  .auth-btn.alt { background: #fff; color: #6f4e37; border: 2px solid #6f4e37; }
+  .auth-btn:disabled { opacity: .55; }
+  .auth-err { color: #e53935; font-size: 13.5px; margin-top: 12px; min-height: 18px; white-space: pre-line; }
+  .auth-hint { font-size: 13px; color: #7a6f68; margin-top: 10px; }
+  .topbar .logout-btn { margin-left: 8px; background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
 </style>
 </head>
 <body>
-<div id="toast"></div>
+<div id="toast-container"></div>
+<div id="login-blocked-root" style="display:none;"></div>
 
-<!-- กำลังโหลด -->
-<div id="screen-loading" class="center">กำลังโหลด...</div>
+<div id="screen-loading">กำลังโหลด...</div>
 
 <!-- สมัคร / เข้าสู่ระบบ -->
-<div id="screen-auth" class="center hidden">
-  <form class="card" id="auth-form" autocomplete="on">
+<div id="screen-auth" class="hidden">
+  <form class="auth-card" id="auth-form">
     <h1>ระบบจัดการสต๊อกเมล็ดกาแฟ</h1>
     <p class="sub" id="auth-sub">เข้าสู่ระบบเพื่อใช้งาน</p>
-    <div class="tabs">
-      <button type="button" class="tab active" id="tab-login">เข้าสู่ระบบ</button>
-      <button type="button" class="tab" id="tab-signup">สมัครใช้งาน</button>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tab-login">เข้าสู่ระบบ</button>
+      <button type="button" class="auth-tab" id="tab-signup">สมัครใช้งาน</button>
     </div>
-
     <div id="name-row" class="hidden">
       <label for="name">ชื่อที่แสดง</label>
       <input id="name" type="text" autocomplete="name" placeholder="เช่น สมชาย">
     </div>
-
     <label for="email">อีเมล</label>
     <input id="email" type="email" autocomplete="email" required placeholder="name@example.com">
-
     <label for="password">รหัสผ่าน</label>
     <div class="pw-wrap">
       <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร">
       <button type="button" class="pw-toggle" id="pw-toggle">แสดง</button>
     </div>
-
-    <button class="primary" id="auth-submit" type="submit">เข้าสู่ระบบ</button>
-    <p class="hint" id="auth-hint">ลืมรหัสผ่าน? ติดต่อแอดมินให้ตั้งรหัสใหม่ให้</p>
+    <button class="auth-btn" id="auth-submit" type="submit">เข้าสู่ระบบ</button>
+    <div class="auth-err" id="auth-err"></div>
+    <p class="auth-hint" id="auth-hint">ลืมรหัสผ่าน? ติดต่อแอดมินให้ตั้งรหัสใหม่ให้</p>
   </form>
 </div>
 
-<!-- รออนุมัติ / ถูกระงับ -->
-<div id="screen-pending" class="center hidden">
-  <div class="card">
+<!-- รออนุมัติ -->
+<div id="screen-pending" class="hidden">
+  <div class="auth-card">
     <h1 id="pending-title">รอผู้ดูแลระบบอนุมัติ</h1>
     <p class="sub" id="pending-msg"></p>
-    <button class="primary" id="pending-refresh">ตรวจสอบสถานะอีกครั้ง</button>
-    <button class="primary" id="pending-logout" style="background:#fff;color:var(--brand);border:1px solid var(--brand)">ออกจากระบบ</button>
+    <button class="auth-btn" id="pending-refresh">ตรวจสอบสถานะอีกครั้ง</button>
+    <button class="auth-btn alt" id="pending-logout">ออกจากระบบ</button>
   </div>
 </div>
 
-<!-- แอปหลัก -->
-<div id="screen-app" class="hidden">
-  <div class="topbar">
-    <div><strong>ระบบจัดการสต๊อกเมล็ดกาแฟ</strong></div>
-    <div>
-      <span id="me-name">-</span><span class="badge" id="me-role">-</span>
-      <button id="btn-logout" style="margin-left:8px">ออก</button>
-    </div>
-  </div>
-  <div class="nav" id="nav">
-    <button data-page="home" class="active">หน้าหลัก</button>
-    <button data-page="users" id="nav-users" class="hidden">จัดการผู้ใช้</button>
-  </div>
-  <main>
-    <section id="page-home" class="panel">
-      <p>ล็อกอินสำเร็จ ✅ หน้าหลักของแอป (Dashboard, รับสต๊อก, เปิดถุง, ปิดร้าน ฯลฯ) จะมาต่อที่ตรงนี้</p>
-    </section>
-
-    <section id="page-users" class="panel hidden">
-      <h1 style="font-size:18px">จัดการผู้ใช้</h1>
-      <p class="sub">ผู้สมัครใหม่จะเป็นพนักงาน (STAFF) และรออนุมัติ ติ๊ก "ใช้งานได้" เพื่ออนุมัติ แล้วกดบันทึก</p>
-      <div class="scroll-x">
-        <table>
-          <thead><tr><th>ชื่อ / อีเมล</th><th>สิทธิ์</th><th>ใช้งานได้</th><th></th></tr></thead>
-          <tbody id="users-body"></tbody>
-        </table>
+<!-- แอปหลัก (โครงเดียวกับ Index.html เดิม) -->
+<div id="app-root" style="display:none;">
+  <div id="app">
+    <div class="topbar">
+      <div class="store-name" id="store-name-label">ระบบจัดการสต๊อกเมล็ดกาแฟ</div>
+      <div class="user-chip">
+        <div><span id="current-user-name">-</span><button class="logout-btn" id="btn-logout">ออก</button></div>
+        <div id="current-user-role" class="role-badge badge">-</div>
       </div>
-    </section>
-  </main>
+    </div>
+    <div class="layout">
+      <nav class="sidebar" id="sidebar-nav"></nav>
+      <main class="content" id="main-content"></main>
+    </div>
+    <nav class="bottom-nav" id="bottom-nav"></nav>
+    <div class="bottom-nav-more" id="bottom-nav-more"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box" id="modal-box"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ====== ใส่ค่าจาก Supabase > Project Settings > API ======
-const SUPABASE_URL = 'https://ujvmnmufsbseurofuoxg.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_WjWyqhUYjyk1FTekMgGDpQ_6jqiYKfm';
-// =========================================================
+var SUPABASE_URL = 'https://ujvmnmufsbseurofuoxg.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_WjWyqhUYjyk1FTekMgGDpQ_6jqiYKfm';
+// ==========================================================
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const $ = (id) => document.getElementById(id);
-const ROLE_LABEL = { STAFF: 'พนักงาน', HEAD_BAR: 'หัวหน้าบาร์', ADMIN: 'ผู้ดูแลระบบ' };
-let mode = 'login';
-let me = null;
+// รายการไฟล์ใน pages/ ที่จะโหลดเข้าแอป (ไฟล์ไหนไม่มีจะข้ามไปเฉยๆ)
+var PAGE_FILES = ['Dashboard', 'ReceiveStock', 'OpenBag', 'DailyClosing', 'WeeklyReport',
+                  'PurchaseOrder', 'StockCount', 'BeanMaster', 'UserManagement'];
 
-function showScreen(name) {
-  ['loading', 'auth', 'pending', 'app'].forEach((n) => $('screen-' + n).classList.toggle('hidden', n !== name));
+window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+window.Pages = window.Pages || {};
+
+// ---------- ตัวแปล google.script.run -> Supabase ----------
+// ทำให้ Scripts.html และหน้าจอเดิมทำงานได้โดยไม่ต้องแก้โค้ด
+async function callApi(fn, args) {
+  var res = await db.rpc('api', { fn: fn, args: args });
+  if (res.error) throw new Error(res.error.message);
+  return res.data;
 }
-let toastTimer;
-function toast(msg, type) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.className = 'show ' + (type || '');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.className = ''), 3500);
+function makeRunner(ok, fail) {
+  return new Proxy({}, {
+    get: function (_, prop) {
+      if (prop === 'withSuccessHandler') return function (f) { return makeRunner(f, fail); };
+      if (prop === 'withFailureHandler') return function (f) { return makeRunner(ok, f); };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        callApi(String(prop), args).then(
+          function (r) { if (ok) ok(r); },
+          function (e) { if (fail) fail(e); }
+        );
+      };
+    }
+  });
+}
+window.google = { script: { run: makeRunner(null, null) } };
+
+// ---------- โหลดไฟล์หน้าจอ (ไฟล์ .html เดิมจาก Apps Script) ----------
+async function inject(name, target) {
+  var res = await fetch('pages/' + name + '.html', { cache: 'no-cache' });
+  if (!res.ok) return false;
+  var tpl = document.createElement('template');
+  tpl.innerHTML = await res.text();
+  var scripts = Array.prototype.slice.call(tpl.content.querySelectorAll('script'));
+  target.appendChild(tpl.content);
+  // สคริปต์ที่มากับ innerHTML จะไม่ทำงานเอง ต้องสร้างใหม่ตามลำดับ
+  scripts.forEach(function (s) {
+    var n = document.createElement('script');
+    n.textContent = s.textContent;
+    s.replaceWith(n);
+  });
+  return true;
+}
+
+var appLoaded = false;
+async function loadApp() {
+  if (!appLoaded) {
+    appLoaded = true;
+    var main = document.getElementById('main-content');
+    for (var i = 0; i < PAGE_FILES.length; i++) await inject(PAGE_FILES[i], main);
+    await inject('WasteModal', document.body);
+    var ok = await inject('Scripts', document.body);
+    if (!ok) { document.getElementById('app-root').style.display = ''; main.innerHTML = '<p style="padding:20px">ไม่พบไฟล์ pages/Scripts.html</p>'; return; }
+    // หน้าที่ยังไม่ได้ย้ายมา -> แสดงข้อความแทน
+    NAV_ITEMS.forEach(function (n) {
+      if (!document.getElementById('page-' + n.id)) {
+        var s = document.createElement('section');
+        s.className = 'page-section'; s.id = 'page-' + n.id;
+        s.innerHTML = '<div class="empty-state"><div class="icon">🚧</div>หน้า "' + n.label + '" ยังไม่ได้ย้ายมาระบบใหม่</div>';
+        main.appendChild(s);
+      }
+    });
+  }
+  document.getElementById('app-root').style.display = '';
+  bootstrapApp();
+}
+
+// ---------- สมัคร / ล็อกอิน ----------
+var $ = function (id) { return document.getElementById(id); };
+var mode = 'login';
+function showScreen(name) {
+  ['loading', 'auth', 'pending'].forEach(function (n) { $('screen-' + n).classList.toggle('hidden', n !== name); });
+  if (name !== 'app') $('app-root').style.display = 'none';
 }
 function thaiError(m) {
   m = String(m || '');
@@ -151,174 +186,84 @@ function thaiError(m) {
   if (/rate limit/i.test(m)) return 'ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่';
   return m;
 }
-
-// ---------- สลับโหมด / แสดงรหัสผ่าน ----------
 function setMode(m) {
   mode = m;
-  const signup = m === 'signup';
+  var signup = m === 'signup';
   $('tab-login').classList.toggle('active', !signup);
   $('tab-signup').classList.toggle('active', signup);
   $('name-row').classList.toggle('hidden', !signup);
   $('auth-submit').textContent = signup ? 'สมัครใช้งาน' : 'เข้าสู่ระบบ';
   $('auth-sub').textContent = signup ? 'สมัครแล้วรอผู้ดูแลระบบอนุมัติสิทธิ์' : 'เข้าสู่ระบบเพื่อใช้งาน';
   $('auth-hint').classList.toggle('hidden', signup);
-  $('password').autocomplete = signup ? 'new-password' : 'current-password';
+  $('auth-err').textContent = '';
 }
-$('tab-login').onclick = () => setMode('login');
-$('tab-signup').onclick = () => setMode('signup');
-$('pw-toggle').onclick = () => {
-  const p = $('password');
-  const show = p.type === 'password';
+$('tab-login').onclick = function () { setMode('login'); };
+$('tab-signup').onclick = function () { setMode('signup'); };
+$('pw-toggle').onclick = function () {
+  var p = $('password'), show = p.type === 'password';
   p.type = show ? 'text' : 'password';
   $('pw-toggle').textContent = show ? 'ซ่อน' : 'แสดง';
 };
 
-// ---------- สมัคร / ล็อกอิน ----------
-$('auth-form').onsubmit = async (e) => {
+$('auth-form').onsubmit = async function (e) {
   e.preventDefault();
-  const email = $('email').value.trim().toLowerCase();
-  const password = $('password').value;
-  const btn = $('auth-submit');
-  btn.disabled = true;
+  var email = $('email').value.trim().toLowerCase();
+  var password = $('password').value;
+  var btn = $('auth-submit');
+  btn.disabled = true; $('auth-err').textContent = '';
   try {
     if (mode === 'signup') {
-      const name = $('name').value.trim();
+      var name = $('name').value.trim();
       if (!name) throw new Error('กรุณากรอกชื่อที่แสดง');
       if (password.length < 6) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร');
-      const { data, error } = await db.auth.signUp({ email, password, options: { data: { display_name: name } } });
-      if (error) throw error;
-      if (!data.session) throw new Error('ระบบยังเปิดการยืนยันอีเมลอยู่ ให้ปิด "Confirm email" ใน Supabase ก่อน');
+      var r = await db.auth.signUp({ email: email, password: password, options: { data: { display_name: name } } });
+      if (r.error) throw r.error;
+      if (!r.data.session) throw new Error('ระบบยังเปิดการยืนยันอีเมลอยู่ ให้ปิด "Confirm email" ใน Supabase ก่อน');
     } else {
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) throw error;
+      var r2 = await db.auth.signInWithPassword({ email: email, password: password });
+      if (r2.error) throw r2.error;
     }
     await boot();
   } catch (err) {
-    toast(thaiError(err.message), 'err');
+    $('auth-err').textContent = thaiError(err.message);
   } finally {
     btn.disabled = false;
   }
 };
 
-async function logout() {
-  await db.auth.signOut();
-  me = null;
-  $('password').value = '';
-  setMode('login');
-  showScreen('auth');
-}
+async function logout() { await db.auth.signOut(); location.reload(); }
 $('btn-logout').onclick = logout;
 $('pending-logout').onclick = logout;
-$('pending-refresh').onclick = () => boot();
+$('pending-refresh').onclick = function () { boot(); };
 
-// ---------- เริ่มต้น: เช็ค session + สิทธิ์ ----------
 async function boot() {
-  const { data: { session } } = await db.auth.getSession();
+  var s = await db.auth.getSession();
+  var session = s.data.session;
   if (!session) return showScreen('auth');
-
-  const email = session.user.email.toLowerCase();
-  const { data: row, error } = await db.from('users').select('*').eq('email', email).maybeSingle();
-  if (error || !row) {
+  var email = session.user.email.toLowerCase();
+  var r = await db.from('users').select('email,active').eq('email', email).maybeSingle();
+  if (r.error || !r.data) {
     $('pending-title').textContent = 'ไม่พบข้อมูลผู้ใช้';
-    $('pending-msg').textContent = 'บัญชี ' + email + ' ยังไม่มีสิทธิ์ในระบบ กรุณาติดต่อผู้ดูแลระบบ';
+    $('pending-msg').textContent = 'บัญชี ' + email + ' ยังไม่มีสิทธิ์ในระบบ กรุณาติดต่อผู้ดูแลระบบ' + (r.error ? '\n(' + r.error.message + ')' : '');
     return showScreen('pending');
   }
-  if (!row.active) {
+  if (!r.data.active) {
     $('pending-title').textContent = 'รอผู้ดูแลระบบอนุมัติ';
     $('pending-msg').textContent = 'บัญชี ' + email + ' ยังไม่ได้รับอนุมัติ หรือถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ';
     return showScreen('pending');
   }
-  me = row;
-  $('me-name').textContent = row.display_name || email;
-  $('me-role').textContent = ROLE_LABEL[row.role] || row.role;
-  $('nav-users').classList.toggle('hidden', row.role !== 'ADMIN');
-  openPage('home');
-  showScreen('app');
+  $('screen-loading').classList.remove('hidden');
+  ['auth', 'pending'].forEach(function (n) { $('screen-' + n).classList.add('hidden'); });
+  await loadApp();
+  $('screen-loading').classList.add('hidden');
 }
 
-// ---------- เมนู ----------
-function openPage(p) {
-  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.page === p));
-  $('page-home').classList.toggle('hidden', p !== 'home');
-  $('page-users').classList.toggle('hidden', p !== 'users');
-  if (p === 'users') loadUsers();
-}
-document.querySelectorAll('#nav button').forEach((b) => (b.onclick = () => openPage(b.dataset.page)));
-
-// ---------- จัดการผู้ใช้ (Admin) ----------
-async function loadUsers() {
-  const { data, error } = await db.from('users').select('*').order('display_name');
-  if (error) return toast(error.message, 'err');
-  const body = $('users-body');
-  body.innerHTML = '';
-  data.forEach((u) => {
-    const isMe = me && u.email === me.email;
-    const tr = document.createElement('tr');
-
-    const tdName = document.createElement('td');
-    const strong = document.createElement('strong');
-    strong.textContent = u.display_name || '-';
-    const small = document.createElement('div');
-    small.style.cssText = 'font-size:12px;color:#7a6a5d';
-    small.textContent = u.email + (u.auth_id ? '' : ' (ยังไม่เคยสมัคร)');
-    tdName.append(strong, small);
-    if (!u.active && u.auth_id) {
-      const w = document.createElement('div');
-      w.className = 'tag-wait';
-      w.textContent = 'รออนุมัติ';
-      tdName.append(w);
-    }
-
-    const tdRole = document.createElement('td');
-    const sel = document.createElement('select');
-    Object.keys(ROLE_LABEL).forEach((r) => {
-      const o = document.createElement('option');
-      o.value = r; o.textContent = ROLE_LABEL[r];
-      if (u.role === r) o.selected = true;
-      sel.append(o);
-    });
-    sel.disabled = isMe;
-    tdRole.append(sel);
-
-    const tdActive = document.createElement('td');
-    const chk = document.createElement('input');
-    chk.type = 'checkbox'; chk.checked = !!u.active; chk.disabled = isMe;
-    tdActive.append(chk);
-
-    const tdAct = document.createElement('td');
-    const box = document.createElement('div');
-    box.className = 'actions';
-    const save = document.createElement('button');
-    save.className = 'small save'; save.textContent = 'บันทึก';
-    save.onclick = async () => {
-      const { error } = await db.from('users')
-        .update({ role: sel.value, active: chk.checked, updated_at: new Date().toISOString() })
-        .eq('email', u.email);
-      if (error) return toast(error.message, 'err');
-      toast('บันทึกแล้ว', 'ok');
-      loadUsers();
-    };
-    const reset = document.createElement('button');
-    reset.className = 'small'; reset.textContent = 'ตั้งรหัสใหม่';
-    reset.disabled = !u.auth_id;
-    reset.onclick = async () => {
-      const pw = prompt('ตั้งรหัสผ่านใหม่ให้ ' + u.email + ' (อย่างน้อย 6 ตัวอักษร)');
-      if (!pw) return;
-      const { data, error } = await db.functions.invoke('admin-reset-password', { body: { email: u.email, newPassword: pw } });
-      if (error || (data && data.error)) return toast((data && data.error) || error.message, 'err');
-      toast('ตั้งรหัสผ่านใหม่แล้ว แจ้งผู้ใช้ได้เลย', 'ok');
-    };
-    box.append(save, reset);
-    tdAct.append(box);
-
-    tr.append(tdName, tdRole, tdActive, tdAct);
-    body.append(tr);
-  });
-}
-
-db.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') showScreen('auth'); });
-setMode('login');
-boot();
+// โหลดสไตล์เดิมก่อน แล้วค่อยเริ่มระบบ
+(async function start() {
+  setMode('login');
+  try { await inject('Styles', document.head); } catch (e) { console.warn('โหลด Styles ไม่สำเร็จ', e); }
+  await boot();
+})();
 </script>
 </body>
 </html>
