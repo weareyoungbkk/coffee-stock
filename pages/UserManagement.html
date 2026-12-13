@@ -1,0 +1,87 @@
+<section class="page-section" id="page-userManagement">
+  <div class="section-header">
+    <h2>👤 จัดการผู้ใช้</h2>
+  </div>
+  <div class="card">
+    <div class="form-hint" style="margin:0;">
+      ผู้สมัครใหม่จะเป็นพนักงานและรออนุมัติ ติ๊ก "ใช้งานได้" แล้วกดบันทึกเพื่ออนุมัติ
+      ถ้าใครลืมรหัสผ่าน กด "ตั้งรหัสใหม่" แล้วแจ้งรหัสให้เขา
+    </div>
+  </div>
+  <div id="um-body">
+    <div class="loading-overlay"><span class="spinner"></span> กำลังโหลดข้อมูล...</div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var ROLES = [['STAFF', 'พนักงาน'], ['HEAD_BAR', 'หัวหน้าบาร์'], ['ADMIN', 'ผู้ดูแลระบบ']];
+
+  function render() {
+    var body = document.getElementById('um-body');
+    callServer('listUsers').then(function (rows) {
+      if (!rows.length) { body.innerHTML = '<div class="empty-state"><div class="icon">👤</div>ยังไม่มีผู้ใช้</div>'; return; }
+      body.innerHTML = rows.map(function (u) {
+        var isMe = App.currentUser && App.currentUser.email === u.email;
+        var pending = !u.active && u.registered;
+        var opts = ROLES.map(function (r) {
+          return '<option value="' + r[0] + '"' + (u.role === r[0] ? ' selected' : '') + '>' + r[1] + '</option>';
+        }).join('');
+        return '' +
+          '<div class="card" data-email="' + escapeHtml_(u.email) + '">' +
+            '<div style="font-weight:700;">' + escapeHtml_(u.displayName || '-') +
+              (pending ? ' <span class="badge" style="background:#fbc02d;color:#3a2e00;">รออนุมัติ</span>' : '') +
+              (!u.registered ? ' <span class="badge">ยังไม่เคยสมัคร</span>' : '') +
+              (isMe ? ' <span class="badge">คุณ</span>' : '') + '</div>' +
+            '<div class="form-hint" style="margin:2px 0 10px;">' + escapeHtml_(u.email) + '</div>' +
+            '<div class="form-row">' +
+              '<div class="form-group"><label class="form-label">สิทธิ์</label>' +
+                '<select class="form-control um-role"' + (isMe ? ' disabled' : '') + '>' + opts + '</select></div>' +
+              '<div class="form-group"><label class="form-label">ใช้งานได้</label>' +
+                '<select class="form-control um-active"' + (isMe ? ' disabled' : '') + '>' +
+                  '<option value="1"' + (u.active ? ' selected' : '') + '>ใช้งานได้</option>' +
+                  '<option value="0"' + (!u.active ? ' selected' : '') + '>ระงับ / รออนุมัติ</option>' +
+                '</select></div>' +
+            '</div>' +
+            '<div class="btn-grid" style="grid-template-columns:1fr 1fr;">' +
+              '<button class="btn btn-primary um-save" style="height:auto;flex-direction:row;font-size:14px;">บันทึก</button>' +
+              '<button class="btn btn-outline um-reset" style="height:auto;flex-direction:row;font-size:14px;"' + (u.registered ? '' : ' disabled') + '>ตั้งรหัสใหม่</button>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+    }).catch(function (err) {
+      body.innerHTML = '<div class="error-banner">โหลดรายชื่อผู้ใช้ไม่สำเร็จ: ' + escapeHtml_(extractErrorMessage_(err)) + '</div>';
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest && e.target.closest('#um-body .card[data-email]');
+    if (!card) return;
+    var email = card.getAttribute('data-email');
+
+    if (e.target.classList.contains('um-save')) {
+      var data = {
+        email: email,
+        role: card.querySelector('.um-role').value,
+        active: card.querySelector('.um-active').value === '1'
+      };
+      callServerWithFeedback('updateUser', [data], { button: e.target }).then(function () {
+        toast('บันทึกแล้ว', 'success');
+        render();
+      }).catch(function () {});
+    }
+
+    if (e.target.classList.contains('um-reset')) {
+      var pw = prompt('ตั้งรหัสผ่านใหม่ให้ ' + email + ' (อย่างน้อย 6 ตัวอักษร)');
+      if (!pw) return;
+      db.functions.invoke('admin-reset-password', { body: { email: email, newPassword: pw } }).then(function (r) {
+        var msg = (r.data && r.data.error) || (r.error && r.error.message);
+        if (msg) return toast(msg, 'error');
+        toast('ตั้งรหัสผ่านใหม่แล้ว แจ้งผู้ใช้ได้เลย', 'success');
+      });
+    }
+  });
+
+  window.Pages.userManagement = { init: render, refresh: render };
+})();
+</script>
