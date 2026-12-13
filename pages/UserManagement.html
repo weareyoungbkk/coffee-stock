@@ -33,7 +33,7 @@
               (pending ? ' <span class="badge" style="background:#fbc02d;color:#3a2e00;">รออนุมัติ</span>' : '') +
               (!u.registered ? ' <span class="badge">ยังไม่เคยสมัคร</span>' : '') +
               (isMe ? ' <span class="badge">คุณ</span>' : '') + '</div>' +
-            '<div class="form-hint" style="margin:2px 0 10px;">' + escapeHtml_(u.email) + '</div>' +
+            '<div class="form-hint" style="margin:2px 0 10px;">' + escapeHtml_(u.contactEmail ? 'อีเมล: ' + u.contactEmail : 'ไม่ได้ระบุอีเมล') + '</div>' +
             '<div class="form-row">' +
               '<div class="form-group"><label class="form-label">สิทธิ์</label>' +
                 '<select class="form-control um-role"' + (isMe ? ' disabled' : '') + '>' + opts + '</select></div>' +
@@ -72,7 +72,7 @@
     }
 
     if (e.target.classList.contains('um-reset')) {
-      var pw = prompt('ตั้งรหัสผ่านใหม่ให้ ' + email + ' (อย่างน้อย 6 ตัวอักษร)');
+      var pw = prompt('ตั้งรหัสผ่านใหม่ให้ ' + (card.querySelector('div').textContent.split(' ')[0] || 'ผู้ใช้นี้') + ' (อย่างน้อย 6 ตัวอักษร)');
       if (!pw) return;
       db.functions.invoke('admin-reset-password', { body: { email: email, newPassword: pw } }).then(function (r) {
         var msg = (r.data && r.data.error) || (r.error && r.error.message);
