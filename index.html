@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ระบบจัดการสต๊อกเมล็ดกาแฟ</title>
+<title>We Are Young - ระบบจัดการสต๊อกเมล็ดกาแฟ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Mali:wght@500;600;700&family=Prompt:wght@400;500;600&display=swap">
 <style>
   /* สไตล์ของหน้าสมัคร/ล็อกอินเท่านั้น (ขอบเขตจำกัดเพื่อไม่ชนกับ pages/Styles.html) */
   .hidden { display: none !important; }
@@ -26,6 +28,18 @@
   .auth-err { color: #e53935; font-size: 13.5px; margin-top: 12px; min-height: 18px; white-space: pre-line; }
   .auth-hint { font-size: 13px; color: #7a6f68; margin-top: 10px; }
   .topbar .logout-btn { margin-left: 8px; background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+  .topbar .store-name { min-width: 0; padding-right: 8px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex: none; }
+  .theme-btn { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.45); border-radius: 10px; padding: 7px 11px; font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; min-height: 36px; }
+  .theme-menu { position: absolute; right: 12px; top: 100%; margin-top: 8px; width: min(320px, calc(100vw - 24px)); background: #fff; color: #2c2422; border-radius: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.28); padding: 8px; z-index: 60; font-family: -apple-system, 'Segoe UI', 'Noto Sans Thai', sans-serif; }
+  .theme-menu[hidden] { display: none; }
+  .theme-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 2px solid transparent; border-radius: 12px; padding: 10px; font: inherit; color: inherit; cursor: pointer; }
+  .theme-opt:hover { background: #f5f2ee; }
+  .theme-opt[aria-checked="true"] { border-color: #6f4e37; background: #faf6f2; }
+  .theme-opt .sw { display: flex; flex: none; } .theme-opt .sw i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; margin-left: -6px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); } .theme-opt .sw i:first-child { margin-left: 0; }
+  .theme-opt b { display: block; font-size: 15px; } .theme-opt small { display: block; color: #6b5f58; font-size: 13px; line-height: 1.35; }
+  .theme-opt .ck { margin-left: auto; font-weight: 700; color: #6f4e37; }
+  @media (max-width: 560px) { .theme-btn-text { display: none; } .theme-btn { padding: 7px 9px; } .topbar-right { gap: 6px; } .topbar .store-name { font-size: 15px !important; line-height: 1.25; } }
 </style>
 </head>
 <body>
@@ -37,7 +51,7 @@
 <!-- สมัคร / เข้าสู่ระบบ -->
 <div id="screen-auth" class="hidden">
   <form class="auth-card" id="auth-form">
-    <h1>ระบบจัดการสต๊อกเมล็ดกาแฟ</h1>
+    <h1>We Are Young - ระบบจัดการสต๊อกเมล็ดกาแฟ</h1>
     <p class="sub" id="auth-sub">เข้าสู่ระบบเพื่อใช้งาน</p>
     <div class="auth-tabs">
       <button type="button" class="auth-tab active" id="tab-login">เข้าสู่ระบบ</button>
@@ -74,10 +88,16 @@
 <div id="app-root" style="display:none;">
   <div id="app">
     <div class="topbar">
-      <div class="store-name" id="store-name-label">ระบบจัดการสต๊อกเมล็ดกาแฟ</div>
-      <div class="user-chip">
-        <div><span id="current-user-name">-</span><button class="logout-btn" id="btn-logout">ออก</button></div>
-        <div id="current-user-role" class="role-badge badge">-</div>
+      <div class="store-name" id="store-name-label">We Are Young - ระบบจัดการสต๊อกเมล็ดกาแฟ</div>
+      <div class="topbar-right">
+        <div class="theme-picker">
+          <button type="button" class="theme-btn" id="theme-btn" aria-haspopup="true" aria-expanded="false" aria-label="เลือกธีม"><span aria-hidden="true">🎨</span><span class="theme-btn-text">ธีม</span></button>
+          <div class="theme-menu" id="theme-menu" hidden role="menu"></div>
+        </div>
+        <div class="user-chip">
+          <div><span id="current-user-name">-</span><button class="logout-btn" id="btn-logout">ออก</button></div>
+          <div id="current-user-role" class="role-badge badge">-</div>
+        </div>
       </div>
     </div>
     <div class="layout">
@@ -101,7 +121,7 @@ var SUPABASE_ANON_KEY = 'sb_publishable_WjWyqhUYjyk1FTekMgGDpQ_6jqiYKfm';
 // ==========================================================
 
 // รายการไฟล์ใน pages/ ที่จะโหลดเข้าแอป (ไฟล์ไหนไม่มีจะข้ามไปเฉยๆ)
-var PAGE_FILES = ['Dashboard', 'ReceiveStock', 'OpenBag', 'DailyClosing', 'WeeklyReport',
+var PAGE_FILES = ['Dashboard', 'ReceiveStock', 'OpenBag', 'WasteLog', 'DailyClosing', 'WeeklyReport',
                   'PurchaseOrder', 'StockCount', 'BeanMaster', 'UserManagement'];
 
 window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -170,6 +190,45 @@ async function loadApp() {
   document.getElementById('app-root').style.display = '';
   bootstrapApp();
 }
+
+// ---------- ธีมการแสดงผล ----------
+function gid_(id) { return document.getElementById(id); }
+var THEMES = [
+  ['original', 'Original', 'โทนน้ำตาลแบบเดิม', ['#6f4e37', '#efe6dd', '#43a047']],
+  ['simple', 'Simple', 'เรียบ อ่านง่าย ไอคอนเส้นแยกสีตามกลุ่ม', ['#2b211c', '#1d6b63', '#f6d9a0']],
+  ['fresh', 'Fresh', 'น่ารัก สดใส ไอคอนใหญ่เด่น', ['#ff5c93', '#ffd666', '#4fd8a6']]
+];
+function getTheme() {
+  try { var t = localStorage.getItem('coffee_theme'); if (THEMES.some(function (x) { return x[0] === t; })) return t; } catch (e) {}
+  return 'original';
+}
+function setTheme(t) {
+  document.documentElement.setAttribute('data-style', t);
+  try { localStorage.setItem('coffee_theme', t); } catch (e) {}
+  renderThemeMenu();
+}
+function renderThemeMenu() {
+  var cur = document.documentElement.getAttribute('data-style') || 'original';
+  gid_('theme-menu').innerHTML = THEMES.map(function (t) {
+    return '<button type="button" class="theme-opt" role="menuitemradio" aria-checked="' + (t[0] === cur) + '" data-theme="' + t[0] + '">' +
+      '<span class="sw">' + t[3].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>' +
+      '<span><b>' + t[1] + '</b><small>' + t[2] + '</small></span>' + (t[0] === cur ? '<span class="ck">✓</span>' : '') + '</button>';
+  }).join('');
+}
+function closeThemeMenu() { gid_('theme-menu').hidden = true; gid_('theme-btn').setAttribute('aria-expanded', 'false'); }
+gid_('theme-btn').onclick = function (e) {
+  e.stopPropagation();
+  var open = gid_('theme-menu').hidden;
+  gid_('theme-menu').hidden = !open; gid_('theme-btn').setAttribute('aria-expanded', String(open));
+};
+gid_('theme-menu').onclick = function (e) {
+  var b = e.target.closest('.theme-opt'); if (!b) return;
+  setTheme(b.getAttribute('data-theme')); closeThemeMenu();
+};
+document.addEventListener('click', function (e) { if (!e.target.closest('.theme-picker')) closeThemeMenu(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeThemeMenu(); });
+document.documentElement.setAttribute('data-style', getTheme());
+renderThemeMenu();
 
 // ---------- สมัคร / ล็อกอิน ----------
 var $ = function (id) { return document.getElementById(id); };
@@ -271,6 +330,7 @@ async function boot() {
 (async function start() {
   setMode('login');
   try { await inject('Styles', document.head); } catch (e) { console.warn('โหลด Styles ไม่สำเร็จ', e); }
+  try { await inject('Themes', document.head); } catch (e) { console.warn('โหลด Themes ไม่สำเร็จ', e); }
   await boot();
 })();
 </script>

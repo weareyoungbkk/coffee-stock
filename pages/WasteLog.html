@@ -1,0 +1,79 @@
+<section class="page-section" id="page-wasteLog">
+  <div class="section-header"><h2>🗑️ บันทึกของเสีย</h2></div>
+  <div class="card" id="waste-form-card">
+    <div class="form-group"><label class="form-label">ชนิดเมล็ดกาแฟ</label><div class="searchable-select" id="wl-bean-select"></div></div>
+    <div class="form-group"><label class="form-label">ประเภทของเสีย</label>
+      <select class="form-control" id="wl-type-select"></select></div>
+    <div class="form-group"><label class="form-label">น้ำหนัก (กรัม)</label>
+      <input class="form-control" type="number" min="0" step="1" id="wl-weight-input" placeholder="0">
+      <div id="wl-weight-quick-anchor"></div>
+      <div class="weight-display" id="wl-weight-display">0 กรัม</div></div>
+    <div class="form-group"><label class="form-label">หมายเหตุ (ไม่บังคับ)</label>
+      <textarea class="form-control" id="wl-note-input" rows="2"></textarea></div>
+    <button class="btn btn-danger" id="wl-submit-btn">บันทึกของเสีย</button>
+  </div>
+  <div class="section-header" style="margin-top:20px;"><h3>รายการของเสียล่าสุด (30 วัน)</h3></div>
+  <div id="wl-list"><div class="loading-overlay"><span class="spinner"></span> กำลังโหลด...</div></div>
+</section>
+
+<script>
+(function () {
+  var beanSelect = null;
+
+  function init() {
+    var typeSel = document.getElementById('wl-type-select');
+    typeSel.innerHTML = WASTE_REASONS_CLIENT.map(function (r) { return '<option value="' + r + '">' + r + '</option>'; }).join('');
+    beanSelect = initSearchableBeanSelect('wl-bean-select', App.activeBeans, null, 'เลือกชนิดเมล็ดกาแฟ');
+    var w = document.getElementById('wl-weight-input');
+    if (!w.getAttribute('data-wired')) {
+      w.setAttribute('data-wired', '1');
+      initWeightQuickButtons(w, [50, 100, 500]);
+      w.addEventListener('input', function () {
+        document.getElementById('wl-weight-display').textContent = (Number(w.value) || 0).toLocaleString('en-US') + ' กรัม';
+      });
+      document.getElementById('wl-submit-btn').addEventListener('click', submit);
+    }
+    loadList();
+  }
+
+  function submit() {
+    var w = document.getElementById('wl-weight-input');
+    var payload = {
+      beanId: beanSelect.getValue(),
+      weightGram: Number(w.value),
+      wasteType: document.getElementById('wl-type-select').value,
+      note: document.getElementById('wl-note-input').value
+    };
+    if (!payload.beanId) { toast('กรุณาเลือกชนิดเมล็ดกาแฟ', 'error'); return; }
+    if (!payload.weightGram || payload.weightGram <= 0) { toast('กรุณากรอกน้ำหนักของเสีย', 'error'); return; }
+    var btn = document.getElementById('wl-submit-btn');
+    callServerWithFeedback('recordWaste', [payload], { button: btn }).then(function (result) {
+      toast(result.message, 'success');
+      w.value = ''; document.getElementById('wl-note-input').value = '';
+      document.getElementById('wl-weight-display').textContent = '0 กรัม';
+      init();
+      if (window.Pages.dashboard) window.Pages.dashboard.refresh();
+    }).catch(function () {});
+  }
+
+  function loadList() {
+    var box = document.getElementById('wl-list');
+    callServer('getWasteLog', {}).then(function (rows) {
+      if (!rows.length) { box.innerHTML = '<div class="empty-state"><div class="icon">✨</div>ยังไม่มีรายการของเสียใน 30 วันที่ผ่านมา</div>'; return; }
+      box.innerHTML = '<div class="card" style="padding:4px 16px;">' + rows.map(function (r) {
+        var parts = String(r.note || '').split(' | ');
+        var type = parts[0], extra = parts.slice(1).join(' | ');
+        return '<div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--color-border,#eee);">' +
+          '<div><div style="font-weight:700;">' + escapeHtml_(r.beanName) + '</div>' +
+          '<div style="font-size:13px;opacity:.75;">' + escapeHtml_(type) + (extra ? ' · ' + escapeHtml_(extra) : '') + '</div>' +
+          '<div style="font-size:12px;opacity:.6;">' + escapeHtml_(fmtDateThai(String(r.businessDate).slice(0, 10))) + ' · ' + escapeHtml_(r.userName || '') + '</div></div>' +
+          '<div style="font-weight:800;white-space:nowrap;">' + Number(r.weightGram).toLocaleString('en-US') + ' กรัม</div></div>';
+      }).join('') + '</div>';
+    }).catch(function (err) {
+      box.innerHTML = '<div class="error-banner">โหลดข้อมูลไม่สำเร็จ: ' + escapeHtml_(extractErrorMessage_(err)) + '</div>';
+    });
+  }
+
+  window.Pages.wasteLog = { init: init };
+})();
+</script>

@@ -741,6 +741,8 @@ begin
     select coalesce(b.display_order, 0) ord, jsonb_build_object(
       'beanId', b.bean_id, 'beanName', b.bean_name, 'roastLevel', b.roast_level,
       'totalStockGram', r.tot,
+      'sealedBagGram', (q.s ->> 'sealedBagGram')::numeric,
+      'thresholdGram', r.th,
       'unopenedBags', case when coalesce(b.bag_size_gram, 0) > 0 then floor((q.s ->> 'sealedBagGram')::numeric / b.bag_size_gram) else 0 end,
       'grinderHopperGram', q.s -> 'grinderHopperGram',
       'opaqueContainerGram', q.s -> 'opaqueContainerGram',

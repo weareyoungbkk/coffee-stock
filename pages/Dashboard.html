@@ -8,7 +8,7 @@
                     <button class="btn btn-primary" onclick="navigateTo('receiveStock')"><span class="icon">📦</span>รับสินค้าเข้า</button>
                         <button class="btn btn-primary" onclick="navigateTo('openBag')"><span class="icon">🎒</span>เปิดถุงใหม่</button>
                             <button class="btn btn-primary" onclick="navigateTo('dailyClosing')"><span class="icon">🌙</span>บันทึกปิดร้าน</button>
-                                <button class="btn btn-secondary" onclick="openWasteModal()"><span class="icon">🗑️</span>บันทึกของเสีย</button>
+                                <button class="btn btn-secondary" onclick="navigateTo('wasteLog')"><span class="icon">🗑️</span>บันทึกของเสีย</button>
                                     <button class="btn btn-secondary" onclick="navigateTo('stockCount')"><span class="icon">⚖️</span>ตรวจนับสต๊อกจริง</button>
                                         <button class="btn btn-secondary" onclick="navigateTo('weeklyReport')"><span class="icon">📊</span>ดูรายงานสัปดาห์</button>
                                             <button class="btn btn-outline" onclick="navigateTo('purchaseOrder')" style="grid-column: span 2;"><span class="icon">🧮</span>คำนวณยอดสั่งซื้อ</button>
@@ -46,13 +46,14 @@
                                                                                                                                                                                       '<div><div class="name">' + escapeHtml_(b.beanName) + '</div><div class="roast">' + escapeHtml_(b.roastLevel || '') + '</div></div>' +
                                                                                                                                                                                                 '<span class="status-pill status-' + status + '">' + STATUS_LABEL[status] + '</span>' +
                                                                                                                                                                                                           '</div>' +
-                                                                                                                                                                                                                    '<div class="bean-card-stats">' +
-                                                                                                                                                                                                                              statRow_('สต๊อกคงเหลือทั้งหมด', fmtWeight(b.totalStockGram)) +
-                                                                                                                                                                                                                                        statRow_('ถุงที่ยังไม่เปิด', b.unopenedBags + ' ถุง') +
-                                                                                                                                                                                                                                                  statRow_('เปิดใช้งาน (หม้อบด)', fmtWeight(b.grinderHopperGram)) +
-                                                                                                                                                                                                                                                            statRow_('กระปุกทึบแสง', fmtWeight(b.opaqueContainerGram)) +
-                                                                                                                                                                                                                                                                      statRow_('ยอดใช้วันนี้', fmtWeight(b.usageTodayGram)) +
-                                                                                                                                                                                                                                                                                statRow_('ยอดใช้ (เสาร์-วันนี้)', fmtWeight(b.usageWeekToDateGram)) +
+                                                                                                                                                                                                                    bigHtml_(b) + gaugeHtml_(b) +
+'<div class="bean-card-stats">' +
+                                                                                                                                                                                                                              statRow_('สต๊อกคงเหลือทั้งหมด', fmtWeight(b.totalStockGram), 'stat-total') +
+                                                                                                                                                                                                                                        statRow_('ถุงที่ยังไม่เปิด', dual_(b.unopenedBags + ' ถุง', b.unopenedBags + ' ถุง' + (b.sealedBagGram != null ? ' (' + gramTh_(b.sealedBagGram) + ')' : ''))) +
+                                                                                                                                                                                                                                                  statRow_('เปิดใช้งาน (หม้อบด)', dualW_(b.grinderHopperGram)) +
+                                                                                                                                                                                                                                                            statRow_('กระปุกทึบแสง', dualW_(b.opaqueContainerGram)) +
+                                                                                                                                                                                                                                                                      statRow_('ยอดใช้วันนี้', dualW_(b.usageTodayGram)) +
+                                                                                                                                                                                                                                                                                statRow_('ยอดใช้ (เสาร์-วันนี้)', dualW_(b.usageWeekToDateGram)) +
                                                                                                                                                                                                                                                                                           '</div>' +
                                                                                                                                                                                                                                                                                                     orderHint +
                                                                                                                                                                                                                                                                                                               '</div>';
@@ -62,9 +63,27 @@
                                                                                                                                                                                                                                                                                                                                   });
                                                                                                                                                                                                                                                                                                                                     }
 
-                                                                                                                                                                                                                                                                                                                                      function statRow_(label, value) {
-                                                                                                                                                                                                                                                                                                                                          return '<div><div class="stat-label">' + label + '</div><div class="stat-value">' + value + '</div></div>';
-                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                      function gaugeHtml_(b) {
+if (b.sealedBagGram == null) return '';
+var th = Number(b.thresholdGram) || 0;
+var scale = Math.max(Number(b.totalStockGram) || 0, th * 1.4, 1);
+var w = function (v) { return ((Number(v) || 0) / scale * 100).toFixed(1) + '%'; };
+return '<div class="stock-gauge" role="img" aria-label="สัดส่วนสต๊อก">' +
+'<i class="g1" style="width:' + w(b.sealedBagGram) + '"></i><i class="g2" style="width:' + w(b.grinderHopperGram) + '"></i><i class="g3" style="width:' + w(b.opaqueContainerGram) + '"></i>' +
+(th > 0 ? '<span class="g-min" style="left:' + w(th) + '" title="ยอดขั้นต่ำ"></span>' : '') + '</div>' +
+'<div class="gauge-legend"><span><b class="l1"></b>ยังไม่เปิด</span><span><b class="l2"></b>หม้อบด</span><span><b class="l3"></b>กระปุกทึบแสง</span>' +
+(th > 0 ? '<span>ขีดดำ = ยอดขั้นต่ำ ' + gramTh_(th) + '</span>' : '') + '</div>';
+}
+
+function statRow_(label, value, cls) {
+return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="stat-label">' + label + '</div><div class="stat-value">' + value + '</div></div>';
+}
+function gramTh_(g) { return Math.round(Number(g) || 0).toLocaleString('en-US') + ' กรัม'; }
+function dual_(oldTxt, newTxt) { return '<span class="v-old">' + oldTxt + '</span><span class="v-new">' + newTxt + '</span>'; }
+function dualW_(g) { return dual_(fmtWeight(g), gramTh_(g)); }
+function bigHtml_(b) {
+return '<div class="bean-big">' + Math.round(Number(b.totalStockGram) || 0).toLocaleString('en-US') + ' <small>กรัม</small></div>';
+}
 
                                                                                                                                                                                                                                                                                                                                               window.Pages.dashboard = { init: render, refresh: render };
                                                                                                                                                                                                                                                                                                                                               })();

@@ -1,19 +1,52 @@
 <section class="page-section" id="page-purchaseOrder">
-    <div class="section-header"><h2>🧮 คำนวณยอดสั่งซื้อ</h2></div>
-      <p class="form-hint" style="margin-bottom:14px;">คำนวณจากยอดใช้สัปดาห์ก่อน + Safety Stock หักลบสต๊อกปัจจุบันและของที่รอรับ ปรับ Forecast และจำนวนถุงได้ก่อนยืนยัน</p>
+<div class="section-header"><h2>🧮 คำนวณยอดสั่งซื้อ</h2></div>
+<p class="form-hint" style="margin-bottom:14px;">ระบบแนะนำจากยอดใช้สัปดาห์ก่อน + Safety Stock หักสต๊อกและของที่รอรับ แก้จำนวนที่จะสั่งจริงได้ แล้วกดสร้างใบสั่งซื้อ</p>
 
-        <div id="po-calc-body">
-            <div class="loading-overlay"><span class="spinner"></span> กำลังคำนวณ...</div>
-              </div>
+<div id="po-calc-body">
+<div class="loading-overlay"><span class="spinner"></span> กำลังคำนวณ...</div>
+</div>
 
-                <div class="section-header" style="margin-top:22px;"><h2>📋 รายการสั่งซื้อ</h2></div>
-                  <div id="po-list-body">
-                      <div class="loading-overlay"><span class="spinner"></span> กำลังโหลด...</div>
-                        </div>
-                        </section>
+<div id="po-doc-wrap"></div>
 
-                        <script>
-                        (function () {
+<div class="section-header" style="margin-top:22px;"><h2>📋 รายการสั่งซื้อ</h2></div>
+<div id="po-list-body">
+<div class="loading-overlay"><span class="spinner"></span> กำลังโหลด...</div>
+</div>
+</section>
+
+<style>
+.po-row { display:grid; grid-template-columns: 1.4fr 1fr 1.1fr 1.1fr; gap:12px; align-items:center; padding:14px 0; border-bottom:1px solid rgba(0,0,0,.08); }
+.po-row.po-head { font-size:12px; opacity:.7; font-weight:700; padding:8px 0; }
+.po-rec { font-size:22px; font-weight:800; }
+.po-rec small { font-size:12px; font-weight:600; opacity:.7; }
+.po-step { display:inline-flex; align-items:center; border:2px solid currentColor; border-radius:12px; overflow:hidden; }
+.po-step button { width:44px; height:44px; font-size:22px; font-weight:800; background:none; border:0; cursor:pointer; color:inherit; }
+.po-step input { width:56px; height:44px; text-align:center; font-size:20px; font-weight:800; border:0; background:transparent; color:inherit; -moz-appearance:textfield; }
+.po-step input::-webkit-outer-spin-button, .po-step input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.po-diff { font-size:12px; margin-top:4px; }
+.po-doc { background:#fff; color:#222; border:1px solid #ddd; border-radius:6px; padding:28px; margin-top:18px; max-width:760px; box-shadow:0 6px 24px rgba(0,0,0,.08); }
+.po-doc h3 { margin:0; font-size:22px; letter-spacing:.5px; }
+.po-doc table { width:100%; border-collapse:collapse; margin-top:16px; }
+.po-doc th, .po-doc td { padding:9px 8px; border-bottom:1px solid #ddd; text-align:left; font-size:15px; }
+.po-doc th.n, .po-doc td.n { text-align:right; }
+.po-doc tfoot td { font-weight:800; border-top:2px solid #222; border-bottom:0; }
+.po-doc-meta { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:6px; font-size:14px; color:#555; }
+@media (max-width:640px) {
+  .po-doc { padding:16px; }
+  .po-doc th:nth-child(4), .po-doc td:nth-child(4) { display:none; }
+  .po-row { grid-template-columns: 1fr 1fr; }
+  .po-row.po-head { display:none; }
+  .po-row .po-name { grid-column: 1 / -1; font-weight:800; font-size:16px; }
+}
+@media print {
+  body * { visibility:hidden; }
+  #po-doc, #po-doc * { visibility:visible; }
+  #po-doc { position:absolute; left:0; top:0; width:100%; box-shadow:none; border:0; }
+}
+</style>
+
+<script>
+(function () {
                           var FORECAST_OPTIONS = [
                               { value: '1.0', label: 'ยอดปกติ × 1.00' },
                                   { value: '0.8', label: 'คาดว่ายอดน้อย × 0.80' },
@@ -23,119 +56,132 @@
                                                 ];
 
                                                   function init() {
-                                                      renderCalc_();
-                                                          renderOrderList_();
-                                                            }
+renderCalc_();
+renderOrderList_();
+}
 
-                                                              function renderCalc_() {
-                                                                  var body = document.getElementById('po-calc-body');
-                                                                      body.innerHTML = '<div class="loading-overlay"><span class="spinner"></span> กำลังคำนวณ...</div>';
-                                                                          callServer('calculateRecommendedOrders', {}).then(function (rows) {
-                                                                                if (!rows.length) { body.innerHTML = '<div class="empty-state">ไม่มีเมล็ดกาแฟที่เปิดใช้งาน</div>'; return; }
-                                                                                      body.innerHTML = rows.map(rowHtml_).join('');
-                                                                                            rows.forEach(wireRow_);
-                                                                                                }).catch(function (err) {
-                                                                                                      body.innerHTML = '<div class="error-banner">คำนวณไม่สำเร็จ: ' + escapeHtml_(extractErrorMessage_(err)) + '</div>';
-                                                                                                          });
-                                                                                                            }
+var CALC = { rows: [], state: {} };
 
-                                                                                                              function rowHtml_(row) {
-                                                                                                                  return '' +
-                                                                                                                        '<div class="card" data-bean-id="' + row.beanId + '">' +
-                                                                                                                              '<div class="card-title">' + escapeHtml_(row.beanName) + '</div>' +
-                                                                                                                                    '<div class="bean-card-stats" style="margin-bottom:10px;">' +
-                                                                                                                                          stat_('ยอดใช้สัปดาห์ก่อน', fmtWeight(row.previousWeekUsageGram)) +
-                                                                                                                                                stat_('ค่าเฉลี่ย 4 สัปดาห์', fmtWeight(row.fourWeekAverageGram)) +
-                                                                                                                                                      stat_('สต๊อกปัจจุบัน', fmtWeight(row.currentStockGram)) +
-                                                                                                                                                            stat_('สินค้ารอรับ', fmtWeight(row.pendingStockGram)) +
-                                                                                                                                                                  '</div>' +
+function renderCalc_() {
+var body = document.getElementById('po-calc-body');
+body.innerHTML = '<div class="loading-overlay"><span class="spinner"></span> กำลังคำนวณ...</div>';
+callServer('calculateRecommendedOrders', {}).then(function (rows) {
+if (!rows.length) { body.innerHTML = '<div class="empty-state">ไม่มีเมล็ดกาแฟที่เปิดใช้งาน</div>'; return; }
+CALC.rows = rows; CALC.state = {};
+rows.forEach(function (r) { CALC.state[r.beanId] = { mult: 1, rec: r.recommendedBagQty, qty: r.recommendedBagQty, forecast: r.forecastUsageGram, safety: r.safetyStockGram, recGram: r.recommendedOrderGram }; });
+body.innerHTML = '<div class="card">' +
+'<div class="po-row po-head"><div>เมล็ดกาแฟ</div><div>ระบบแนะนำ</div><div>ตัวปรับ Forecast</div><div>สั่งจริง (ถุง)</div></div>' +
+rows.map(rowHtml_).join('') +
+'<div class="form-group" style="margin-top:14px;"><label class="form-label">หมายเหตุใบสั่งซื้อ</label><textarea class="form-control" id="po-note-input" rows="2"></textarea></div>' +
+'<div id="po-total-line" style="font-weight:800;font-size:16px;margin:10px 0;"></div>' +
+'<button type="button" class="btn btn-primary" id="po-create-btn">🧾 สร้างใบสั่งซื้อ</button></div>';
+rows.forEach(wireRow_);
+updateTotal_();
+document.getElementById('po-create-btn').onclick = createOrders_;
+}).catch(function (err) {
+body.innerHTML = '<div class="error-banner">คำนวณไม่สำเร็จ: ' + escapeHtml_(extractErrorMessage_(err)) + '</div>';
+});
+}
 
-                                                                                                                                                                        '<div class="form-group">' +
-                                                                                                                                                                              '<label class="form-label">ตัวปรับ Forecast</label>' +
-                                                                                                                                                                                    '<select class="form-control forecast-select">' +
-                                                                                                                                                                                          FORECAST_OPTIONS.map(function (o) { return '<option value="' + o.value + '">' + o.label + '</option>'; }).join('') +
-                                                                                                                                                                                                '</select>' +
-                                                                                                                                                                                                      '<input class="form-control custom-multiplier-input" type="number" step="0.05" min="0" style="display:none;margin-top:8px;" placeholder="เช่น 1.35">' +
-                                                                                                                                                                                                            '</div>' +
+function rowHtml_(row) {
+var st = CALC.state[row.beanId];
+return '<div class="po-row" data-bean-id="' + row.beanId + '">' +
+'<div class="po-name"><div style="font-weight:800;">' + escapeHtml_(row.beanName) + '</div>' +
+'<div style="font-size:12px;opacity:.7;">สต๊อก ' + fmtWeight(row.currentStockGram) + ' • รอรับ ' + fmtWeight(row.pendingStockGram) + ' • ถุงละ ' + fmtWeight(row.bagSizeGram) + '</div></div>' +
+'<div><div class="po-rec"><span class="po-rec-val">' + st.rec + '</span> <small>ถุง</small></div>' +
+'<div style="font-size:12px;opacity:.7;">ใช้สัปดาห์ก่อน ' + fmtWeight(row.previousWeekUsageGram) + '</div></div>' +
+'<div><select class="form-control forecast-select">' + FORECAST_OPTIONS.map(function (o) { return '<option value="' + o.value + '">' + o.label + '</option>'; }).join('') + '</select>' +
+'<input class="form-control custom-multiplier-input" type="number" step="0.05" min="0" style="display:none;margin-top:6px;" placeholder="เช่น 1.35"></div>' +
+'<div><div class="po-step"><button type="button" class="po-minus" aria-label="ลด">−</button>' +
+'<input class="po-qty" type="number" min="0" step="1" value="' + st.qty + '"><button type="button" class="po-plus" aria-label="เพิ่ม">+</button></div>' +
+'<div class="po-diff"></div></div></div>';
+}
 
-                                                                                                                                                                                                                  '<div class="bean-card-stats" style="margin-bottom:10px;">' +
-                                                                                                                                                                                                                        stat_('Safety Stock (' + row.safetyStockPercent + '%)', '<span class="safety-stock-value">' + fmtWeight(row.safetyStockGram) + '</span>') +
-                                                                                                                                                                                                                              stat_('Forecast', '<span class="forecast-value">' + fmtWeight(row.forecastUsageGram) + '</span>') +
-                                                                                                                                                                                                                                    stat_('ขนาดถุง', fmtWeight(row.bagSizeGram)) +
-                                                                                                                                                                                                                                          stat_('จำนวนถุงที่แนะนำ', '<span class="recommended-bags-value">' + row.recommendedBagQty + '</span> ถุง') +
-                                                                                                                                                                                                                                                '</div>' +
+function wireRow_(row) {
+var el = document.querySelector('#po-calc-body .po-row[data-bean-id="' + row.beanId + '"]');
+var st = CALC.state[row.beanId];
+var sel = el.querySelector('.forecast-select'), cust = el.querySelector('.custom-multiplier-input'), qty = el.querySelector('.po-qty');
+function diff() {
+var d = st.qty - st.rec, n = el.querySelector('.po-diff');
+n.textContent = d === 0 ? 'ตามที่ระบบแนะนำ' : (d > 0 ? 'มากกว่าที่แนะนำ ' + d + ' ถุง' : 'น้อยกว่าที่แนะนำ ' + (-d) + ' ถุง');
+}
+function setQty(v) { st.qty = Math.max(0, Math.floor(Number(v) || 0)); qty.value = st.qty; diff(); updateTotal_(); }
+function recompute() {
+var m = sel.value === 'custom' ? (Number(cust.value) || 1) : Number(sel.value);
+var forecast = Math.round(row.previousWeekUsageGram * m);
+var safety = Math.round(forecast * (row.safetyStockPercent / 100));
+var recGram = Math.max(0, forecast + safety - row.currentStockGram - row.pendingStockGram);
+st.mult = m; st.forecast = forecast; st.safety = safety; st.recGram = recGram;
+st.rec = Math.ceil(recGram / row.bagSizeGram) || 0;
+el.querySelector('.po-rec-val').textContent = st.rec;
+setQty(st.rec);
+}
+sel.onchange = function () { cust.style.display = sel.value === 'custom' ? '' : 'none'; recompute(); };
+cust.oninput = recompute;
+el.querySelector('.po-minus').onclick = function () { setQty(st.qty - 1); };
+el.querySelector('.po-plus').onclick = function () { setQty(st.qty + 1); };
+qty.oninput = function () { setQty(qty.value); };
+diff();
+}
 
-                                                                                                                                                                                                                                                      '<div class="form-group">' +
-                                                                                                                                                                                                                                                            '<label class="form-label">จำนวนถุงที่ต้องการสั่ง (แก้ไขได้)</label>' +
-                                                                                                                                                                                                                                                                  '<input class="form-control actual-bagqty-input" type="number" min="0" step="1" value="' + row.recommendedBagQty + '">' +
-                                                                                                                                                                                                                                                                        '</div>' +
-                                                                                                                                                                                                                                                                              '<div class="form-group"><label class="form-label">หมายเหตุ</label><textarea class="form-control po-note-input" rows="2"></textarea></div>' +
-                                                                                                                                                                                                                                                                                    '<button type="button" class="btn btn-primary po-confirm-btn">✅ ยืนยันรายการสั่งซื้อ</button>' +
-                                                                                                                                                                                                                                                                                          '</div>';
-                                                                                                                                                                                                                                                                                            }
+function updateTotal_() {
+var bags = 0, grams = 0;
+CALC.rows.forEach(function (r) { var q = CALC.state[r.beanId].qty; bags += q; grams += q * r.bagSizeGram; });
+var t = document.getElementById('po-total-line');
+if (t) t.textContent = 'รวมที่จะสั่ง ' + bags + ' ถุง (' + grams.toLocaleString('en-US') + ' กรัม)';
+var b = document.getElementById('po-create-btn');
+if (b) b.disabled = bags === 0;
+}
 
-                                                                                                                                                                                                                                                                                              function stat_(label, value) {
-                                                                                                                                                                                                                                                                                                  return '<div><div class="stat-label">' + label + '</div><div class="stat-value">' + value + '</div></div>';
-                                                                                                                                                                                                                                                                                                    }
+async function createOrders_() {
+var items = CALC.rows.filter(function (r) { return CALC.state[r.beanId].qty > 0; });
+if (!items.length) { toast('กรุณากรอกจำนวนถุงที่ต้องการสั่งอย่างน้อย 1 รายการ', 'error'); return; }
+var note = document.getElementById('po-note-input').value;
+var ok = await confirmDialog('สร้างใบสั่งซื้อ', 'สร้างใบสั่งซื้อ ' + items.length + ' รายการ ใช่หรือไม่?', 'สร้างใบสั่งซื้อ');
+if (!ok) return;
+var btn = document.getElementById('po-create-btn');
+var done = [];
+try {
+for (var k = 0; k < items.length; k++) {
+var r = items[k], st = CALC.state[r.beanId];
+await callServerWithFeedback('createPurchaseOrder', [{
+beanId: r.beanId, previousWeekUsageGram: r.previousWeekUsageGram, fourWeekAverageGram: r.fourWeekAverageGram,
+forecastMultiplier: st.mult, forecastUsageGram: st.forecast, safetyStockGram: st.safety,
+currentStockGram: r.currentStockGram, pendingStockGram: r.pendingStockGram,
+recommendedOrderGram: st.recGram, recommendedBagQty: st.rec, actualOrderBagQty: st.qty, note: note
+}], { button: btn, silent: true });
+done.push({ name: r.beanName, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
+}
+} catch (e) {
+toast('สร้างได้ ' + done.length + ' จาก ' + items.length + ' รายการ: ' + extractErrorMessage_(e), 'error');
+}
+if (done.length) {
+toast('สร้างใบสั่งซื้อ ' + done.length + ' รายการเรียบร้อย', 'success');
+showDoc_(done, note);
+renderCalc_();
+renderOrderList_();
+}
+}
 
-                                                                                                                                                                                                                                                                                                      function wireRow_(row) {
-                                                                                                                                                                                                                                                                                                          var card = document.querySelector('#po-calc-body .card[data-bean-id="' + row.beanId + '"]');
-                                                                                                                                                                                                                                                                                                              var forecastSelect = card.querySelector('.forecast-select');
-                                                                                                                                                                                                                                                                                                                  var customInput = card.querySelector('.custom-multiplier-input');
-                                                                                                                                                                                                                                                                                                                      var bagQtyInput = card.querySelector('.actual-bagqty-input');
-                                                                                                                                                                                                                                                                                                                          var current = row;
+function showDoc_(items, note) {
+var d = todayISO(), bags = 0, grams = 0;
+var rowsHtml = items.map(function (it, i) {
+bags += it.bags; grams += it.bags * it.bagGram;
+return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml_(it.name) + (it.roast ? ' <span style="color:#777;">(' + escapeHtml_(it.roast) + ')</span>' : '') + '</td>' +
+'<td class="n">' + it.bags + ' ถุง</td><td class="n">' + Number(it.bagGram).toLocaleString('en-US') + ' กรัม/ถุง</td><td class="n">' + Number(it.bags * it.bagGram).toLocaleString('en-US') + ' กรัม</td></tr>';
+}).join('');
+document.getElementById('po-doc-wrap').innerHTML =
+'<div class="po-doc" id="po-doc"><h3>ใบสั่งซื้อเมล็ดกาแฟ</h3>' +
+'<div class="po-doc-meta"><span>' + escapeHtml_((App.settings && App.settings.StoreName) || 'We Are Young') + '</span><span>เลขที่ PO-' + d.replace(/-/g, '') + ' • วันที่ ' + fmtDateThai(d) + '</span></div>' +
+'<table><thead><tr><th>#</th><th>รายการ</th><th class="n">จำนวน</th><th class="n">ขนาดถุง</th><th class="n">น้ำหนักรวม</th></tr></thead><tbody>' + rowsHtml + '</tbody>' +
+'<tfoot><tr><td colspan="2">รวม</td><td class="n">' + bags + ' ถุง</td><td></td><td class="n">' + grams.toLocaleString('en-US') + ' กรัม</td></tr></tfoot></table>' +
+(note ? '<p style="margin-top:14px;font-size:14px;">หมายเหตุ: ' + escapeHtml_(note) + '</p>' : '') + '</div>' +
+'<div style="margin-top:10px;display:flex;gap:8px;"><button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>' +
+'<button type="button" class="btn btn-outline" onclick="document.getElementById(\'po-doc-wrap\').innerHTML=\'\'">ปิดใบสั่งซื้อ</button></div>';
+document.getElementById('po-doc-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
-                                                                                                                                                                                                                                                                                                                              function recompute() {
-                                                                                                                                                                                                                                                                                                                                    var multiplier = forecastSelect.value === 'custom' ? (Number(customInput.value) || 1) : Number(forecastSelect.value);
-                                                                                                                                                                                                                                                                                                                                          var forecast = Math.round(row.previousWeekUsageGram * multiplier);
-                                                                                                                                                                                                                                                                                                                                                var safety = Math.round(forecast * (row.safetyStockPercent / 100));
-                                                                                                                                                                                                                                                                                                                                                      var recommendedGram = Math.max(0, forecast + safety - row.currentStockGram - row.pendingStockGram);
-                                                                                                                                                                                                                                                                                                                                                            var recommendedBags = Math.ceil(recommendedGram / row.bagSizeGram) || 0;
-                                                                                                                                                                                                                                                                                                                                                                  card.querySelector('.forecast-value').textContent = fmtWeight(forecast);
-                                                                                                                                                                                                                                                                                                                                                                        card.querySelector('.safety-stock-value').textContent = fmtWeight(safety);
-                                                                                                                                                                                                                                                                                                                                                                              card.querySelector('.recommended-bags-value').textContent = recommendedBags;
-                                                                                                                                                                                                                                                                                                                                                                                    bagQtyInput.value = recommendedBags;
-                                                                                                                                                                                                                                                                                                                                                                                          current = Object.assign({}, row, { forecastMultiplier: multiplier, forecastUsageGram: forecast, safetyStockGram: safety, recommendedOrderGram: recommendedGram, recommendedBagQty: recommendedBags });
-                                                                                                                                                                                                                                                                                                                                                                                              }
-
-                                                                                                                                                                                                                                                                                                                                                                                                  forecastSelect.onchange = function () {
-                                                                                                                                                                                                                                                                                                                                                                                                        customInput.style.display = forecastSelect.value === 'custom' ? '' : 'none';
-                                                                                                                                                                                                                                                                                                                                                                                                              recompute();
-                                                                                                                                                                                                                                                                                                                                                                                                                  };
-                                                                                                                                                                                                                                                                                                                                                                                                                      customInput.oninput = recompute;
-
-                                                                                                                                                                                                                                                                                                                                                                                                                          card.querySelector('.po-confirm-btn').addEventListener('click', function () {
-                                                                                                                                                                                                                                                                                                                                                                                                                                var bagQty = Number(bagQtyInput.value);
-                                                                                                                                                                                                                                                                                                                                                                                                                                      if (!bagQty || bagQty <= 0) { toast('กรุณากรอกจำนวนถุงที่ต้องการสั่ง', 'error'); return; }
-                                                                                                                                                                                                                                                                                                                                                                                                                                            confirmDialog('ยืนยันรายการสั่งซื้อ',
-                                                                                                                                                                                                                                                                                                                                                                                                                                                    'สั่งซื้อ ' + row.beanName + ' จำนวน ' + bagQty + ' ถุง (' + fmtWeight(bagQty * row.bagSizeGram) + ')\nใช่หรือไม่?',
-                                                                                                                                                                                                                                                                                                                                                                                                                                                            'ยืนยันสั่งซื้อ').then(function (ok) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if (!ok) return;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                            var payload = {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      beanId: row.beanId,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                previousWeekUsageGram: row.previousWeekUsageGram,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          fourWeekAverageGram: row.fourWeekAverageGram,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    forecastMultiplier: current.forecastMultiplier,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              forecastUsageGram: current.forecastUsageGram,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        safetyStockGram: current.safetyStockGram,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  currentStockGram: row.currentStockGram,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            pendingStockGram: row.pendingStockGram,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      recommendedOrderGram: current.recommendedOrderGram,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                recommendedBagQty: current.recommendedBagQty,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          actualOrderBagQty: bagQty,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    note: card.querySelector('.po-note-input').value
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            };
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    var btn = card.querySelector('.po-confirm-btn');
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            callServerWithFeedback('createPurchaseOrder', [payload], { button: btn }).then(function (result) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      toast(result.message, 'success');
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                renderCalc_();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          renderOrderList_();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  }).catch(function () {});
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        });
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            });
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              }
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                function renderOrderList_() {
+function renderOrderList_() {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     var body = document.getElementById('po-list-body');
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         body.innerHTML = '<div class="loading-overlay"><span class="spinner"></span> กำลังโหลด...</div>';
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             callServer('getPurchaseOrders', {}).then(function (orders) {
