@@ -198,6 +198,16 @@ var THEMES = [
   ['simple', 'Simple', 'เรียบ อ่านง่าย ไอคอนเส้นแยกสีตามกลุ่ม', ['#2b211c', '#1d6b63', '#f6d9a0']],
   ['fresh', 'Fresh', 'น่ารัก สดใส ไอคอนใหญ่เด่น', ['#ff5c93', '#ffd666', '#4fd8a6']]
 ];
+var ENABLED_THEMES = ['original', 'simple', 'fresh'];
+window.applyEnabledThemes = function (csv) {
+  var known = THEMES.map(function (t) { return t[0]; });
+  var list = String(csv || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return known.indexOf(x) !== -1; });
+  ENABLED_THEMES = list.length ? list : known;
+  var cur = document.documentElement.getAttribute('data-style') || 'original';
+  if (ENABLED_THEMES.indexOf(cur) === -1) setTheme(ENABLED_THEMES[0]); else renderThemeMenu();
+  var pk = document.querySelector('.theme-picker');
+  if (pk) pk.style.display = ENABLED_THEMES.length > 1 ? '' : 'none';
+};
 function getTheme() {
   try { var t = localStorage.getItem('coffee_theme'); if (THEMES.some(function (x) { return x[0] === t; })) return t; } catch (e) {}
   return 'original';
@@ -209,7 +219,7 @@ function setTheme(t) {
 }
 function renderThemeMenu() {
   var cur = document.documentElement.getAttribute('data-style') || 'original';
-  gid_('theme-menu').innerHTML = THEMES.map(function (t) {
+  gid_('theme-menu').innerHTML = THEMES.filter(function (t) { return ENABLED_THEMES.indexOf(t[0]) !== -1; }).map(function (t) {
     return '<button type="button" class="theme-opt" role="menuitemradio" aria-checked="' + (t[0] === cur) + '" data-theme="' + t[0] + '">' +
       '<span class="sw">' + t[3].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>' +
       '<span><b>' + t[1] + '</b><small>' + t[2] + '</small></span>' + (t[0] === cur ? '<span class="ck">✓</span>' : '') + '</button>';

@@ -55,7 +55,8 @@
                                                                                   .then(function (result) {
                                                                                         App.isSubmitting = false;
                                                                                               if (options.button) setButtonLoading(options.button, false);
-                                                                                                    return result;
+                                                                                                    if (!/^(get|calculate|export|list)/i.test(functionName)) { setTimeout(function () { renderActivityLog_(App.currentPage); }, 500); }
+return result;
                                                                                                         })
                                                                                                             .catch(function (error) {
                                                                                                                   App.isSubmitting = false;
@@ -182,9 +183,47 @@
                                                                                                                                                                                                                                                                                                                                                 if (window.Pages[pageId] && typeof window.Pages[pageId].init === 'function') {
                                                                                                                                                                                                                                                                                                                                                     window.Pages[pageId].init();
                                                                                                                                                                                                                                                                                                                                                       }
+renderActivityLog_(pageId);
                                                                                                                                                                                                                                                                                                                                                       }
 
-                                                                                                                                                                                                                                                                                                                                                      function renderNavHighlight() {
+                                                                                                                                                                                                                                                                                                                                                      
+// ============================================================
+// Log ประวัติการบันทึกใต้ทุกเมนู (ใคร ทำอะไร กี่โมง)
+// ============================================================
+var ACTION_LABELS_ = {
+  RECEIVE_STOCK: 'รับสินค้าเข้า', OPEN_BAG: 'เปิดถุงใหม่', RECORD_WASTE: 'บันทึกของเสีย', DAILY_CLOSING: 'บันทึกปิดร้าน',
+  UPDATE_DAILY_CLOSING: 'แก้ไขยอดปิดร้าน', STOCK_COUNT: 'ตรวจนับสต๊อก', CREATE_PURCHASE_ORDER: 'สร้างใบสั่งซื้อ',
+  UPDATE_PURCHASE_ORDER: 'แก้ไขใบสั่งซื้อ', CANCEL_PURCHASE_ORDER: 'ยกเลิกใบสั่งซื้อ', RECEIVE_PURCHASE_ORDER: 'รับสินค้าตามใบสั่งซื้อ',
+  CREATE_BEAN: 'เพิ่มเมล็ด', UPDATE_BEAN: 'แก้ไขเมล็ด', CREATE_USER: 'เพิ่มผู้ใช้', UPDATE_USER: 'แก้ไขผู้ใช้', RESET_PASSWORD: 'ตั้งรหัสผ่านใหม่',
+  UPDATE_ROLE_PERMISSIONS: 'ตั้งสิทธิ์บทบาท', UPDATE_THEMES: 'ตั้งค่าธีม'
+};
+var LOG_PAGES_ = ['dashboard', 'receiveStock', 'openBag', 'wasteLog', 'dailyClosing', 'purchaseOrder', 'stockCount', 'beanMaster', 'userManagement'];
+
+function renderActivityLog_(pageId) {
+  if (LOG_PAGES_.indexOf(pageId) === -1) return;
+  var section = document.getElementById('page-' + pageId);
+  if (!section) return;
+  var box = document.getElementById('activity-log-' + pageId);
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'activity-log-' + pageId;
+    box.className = 'activity-log';
+    section.appendChild(box);
+  }
+  callServer('getActivityLog', pageId).then(function (rows) {
+    if (App.currentPage !== pageId) return;
+    var fmt = function (v) {
+      try { return new Date(v).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    };
+    box.innerHTML = '<div class="activity-log-title">🕘 ประวัติการบันทึกล่าสุด</div>' + (rows.length ? rows.map(function (r) {
+      return '<div class="activity-log-row"><span class="al-time">' + escapeHtml_(fmt(r.dateTime)) + '</span>' +
+        '<span class="al-text"><b>' + escapeHtml_(r.userName || '-') + '</b> ' + escapeHtml_(ACTION_LABELS_[r.action] || r.action) +
+        (r.details ? '<small>' + escapeHtml_(r.details) + '</small>' : '') + '</span></div>';
+    }).join('') : '<div class="activity-log-empty">ยังไม่มีประวัติ</div>');
+  }).catch(function () { box.innerHTML = ''; });
+}
+
+function renderNavHighlight() {
                                                                                                                                                                                                                                                                                                                                                         document.querySelectorAll('[data-nav-id]').forEach(function (el) {
                                                                                                                                                                                                                                                                                                                                                             el.classList.toggle('active', el.getAttribute('data-nav-id') === App.currentPage);
                                                                                                                                                                                                                                                                                                                                                               });
@@ -345,6 +384,7 @@ return head + '<button class="nav-item-full" data-nav-id="' + n.id + '" onclick=
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 App.settings = results[1] || {};
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       document.getElementById('store-name-label').textContent = (App.settings.StoreName || 'We Are Young') + ' - ระบบจัดการสต๊อกเมล็ดกาแฟ';
     document.title = document.getElementById('store-name-label').textContent;
+if (window.applyEnabledThemes) window.applyEnabledThemes(App.settings.EnabledThemes);
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             navigateTo('dashboard');
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 }).catch(function (err) {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       toast('โหลดข้อมูลเริ่มต้นไม่สำเร็จ: ' + extractErrorMessage_(err), 'error');

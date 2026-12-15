@@ -1,4 +1,14 @@
 <style id="theme-styles">
+.activity-log { margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: rgba(0,0,0,.035); font-size: 13px; }
+.activity-log-title { font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+.activity-log-row { display: flex; gap: 12px; padding: 6px 0; border-top: 1px solid rgba(0,0,0,.07); }
+.activity-log-row:first-of-type { border-top: 0; }
+.al-time { flex: 0 0 96px; opacity: .65; font-variant-numeric: tabular-nums; }
+.al-text { min-width: 0; }
+.al-text small { display: block; opacity: .7; font-size: 12px; overflow-wrap: anywhere; }
+.activity-log-empty { opacity: .6; }
+@media (max-width: 560px) { .al-time { flex-basis: 78px; } }
+
 /* ============================================================
    ธีมการแสดงผล: Original (ไม่มีการ override), Simple, Fresh
    เลือกได้จากปุ่ม "ธีม" บนแถบด้านบน เก็บค่าในเครื่องผู้ใช้

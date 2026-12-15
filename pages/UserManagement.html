@@ -13,7 +13,12 @@
     <div class="form-hint" style="margin:0 0 10px;">ติ๊กหน้าที่แต่ละบทบาทเข้าได้ แล้วกด "บันทึกสิทธิ์" (ผู้ดูแลระบบเข้าได้ทุกหน้าเสมอ)</div>
     <div id="perm-body"><span class="spinner"></span></div>
   </div>
-  <div id="um-body">
+  <div class="card" id="theme-card">
+<div style="font-weight:700;margin-bottom:4px;">🎨 ธีมที่เปิดให้ใช้</div>
+<div class="form-hint" style="margin:0 0 10px;">ติ๊กธีมที่ต้องการให้ผู้ใช้เลือกได้ ธีมที่ไม่ติ๊กจะถูกซ่อน (ผู้ที่กำลังใช้ธีมนั้นจะถูกสลับไปธีมแรกที่เปิดอยู่)</div>
+<div id="theme-body"></div>
+</div>
+<div id="um-body">
     <div class="loading-overlay"><span class="spinner"></span> กำลังโหลดข้อมูล...</div>
   </div>
 </section>
@@ -26,7 +31,30 @@
     ['weeklyReport', 'รายงานสัปดาห์'], ['purchaseOrder', 'คำนวณสั่งซื้อ'], ['stockCount', 'ตรวจนับสต๊อก'], ['beanMaster', 'จัดการเมล็ด']];
   var PERM_ROLES = [['STAFF', 'พนักงาน'], ['HEAD_BAR', 'หัวหน้าบาร์']];
 
-  function renderPerms() {
+  var THEME_OPTS = [['original', 'Original', 'โทนน้ำตาลแบบเดิม'], ['simple', 'Simple', 'เรียบ อ่านง่าย'], ['fresh', 'Fresh', 'น่ารัก สดใส']];
+
+function renderThemeAdmin() {
+var box = document.getElementById('theme-body');
+var on = String((App.settings && App.settings.EnabledThemes) || 'original,simple,fresh').split(',');
+box.innerHTML = THEME_OPTS.map(function (t) {
+return '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer;"><input type="checkbox" class="theme-cb" data-theme="' + t[0] + '"' + (on.indexOf(t[0]) !== -1 ? ' checked' : '') + ' style="width:20px;height:20px;"><span><b>' + t[1] + '</b> <span style="opacity:.7;font-size:13px;">' + t[2] + '</span></span></label>';
+}).join('') + '<button class="btn btn-primary" id="theme-save" style="height:auto;margin-top:10px;font-size:14px;">บันทึกธีม</button>';
+}
+
+document.addEventListener('click', function (e) {
+if (e.target.id !== 'theme-save') return;
+var list = Array.prototype.map.call(document.querySelectorAll('.theme-cb:checked'), function (c) { return c.getAttribute('data-theme'); });
+if (!list.length) { toast('ต้องเปิดใช้ธีมอย่างน้อย 1 ธีม', 'error'); return; }
+e.target.disabled = true;
+callServer('setEnabledThemes', list).then(function (r) {
+App.settings.EnabledThemes = r.themes.join(',');
+if (window.applyEnabledThemes) window.applyEnabledThemes(App.settings.EnabledThemes);
+toast('บันทึกธีมที่เปิดใช้แล้ว', 'success');
+}).catch(function (err) { toast(extractErrorMessage_(err), 'error'); })
+.then(function () { e.target.disabled = false; renderActivityLog_('userManagement'); });
+});
+
+function renderPerms() {
     var box = document.getElementById('perm-body');
     callServer('getRolePermissions').then(function (perm) {
       var head = '<tr><th style="text-align:left;">หน้า</th>' + PERM_ROLES.map(function (r) { return '<th>' + r[1] + '</th>'; }).join('') + '</tr>';
@@ -57,6 +85,7 @@
 
   function render() {
     renderPerms();
+renderThemeAdmin();
     var body = document.getElementById('um-body');
     callServer('listUsers').then(function (rows) {
       if (!rows.length) { body.innerHTML = '<div class="empty-state"><div class="icon">👤</div>ยังไม่มีผู้ใช้</div>'; return; }
