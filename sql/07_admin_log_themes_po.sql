@@ -112,3 +112,7 @@ create or replace function _fn_page(p_fn text) returns text language sql immutab
     when 'createbean' then 'beanMaster'
     when 'updatebean' then 'beanMaster'
     else null end $$;
+
+-- 8) ใบสั่งซื้อเป็นใบเดียว (batch_id) และยกเลิก/ลบทั้งใบ — ดู migration po_batch_cancel_whole
+-- alter table purchase_orders add column batch_id text; api_createpurchaseorder รับ batchId;
+-- api_getpurchaseorders คืน batchId/createdBy; api_cancelpurchaseorder ยกเลิกทุกรายการใน batch
