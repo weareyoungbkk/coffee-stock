@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>We Are Young - ระบบจัดการสต๊อกเมล็ดกาแฟ</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Mali:wght@500;600;700&family=Prompt:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#6f4e37" id="meta-theme-color">
+<title>ระบบจัดการสต๊อกเมล็ดกาแฟ</title>
 <style>
   /* สไตล์ของหน้าสมัคร/ล็อกอินเท่านั้น (ขอบเขตจำกัดเพื่อไม่ชนกับ pages/Styles.html) */
   .hidden { display: none !important; }
@@ -28,18 +27,124 @@
   .auth-err { color: #e53935; font-size: 13.5px; margin-top: 12px; min-height: 18px; white-space: pre-line; }
   .auth-hint { font-size: 13px; color: #7a6f68; margin-top: 10px; }
   .topbar .logout-btn { margin-left: 8px; background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
-  .topbar .store-name { min-width: 0; padding-right: 8px; }
-  .topbar-right { display: flex; align-items: center; gap: 10px; flex: none; }
-  .theme-btn { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.45); border-radius: 10px; padding: 7px 11px; font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; min-height: 36px; }
-  .theme-menu { position: absolute; right: 12px; top: 100%; margin-top: 8px; width: min(320px, calc(100vw - 24px)); background: #fff; color: #2c2422; border-radius: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.28); padding: 8px; z-index: 60; font-family: -apple-system, 'Segoe UI', 'Noto Sans Thai', sans-serif; }
-  .theme-menu[hidden] { display: none; }
-  .theme-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 2px solid transparent; border-radius: 12px; padding: 10px; font: inherit; color: inherit; cursor: pointer; }
-  .theme-opt:hover { background: #f5f2ee; }
-  .theme-opt[aria-checked="true"] { border-color: #6f4e37; background: #faf6f2; }
-  .theme-opt .sw { display: flex; flex: none; } .theme-opt .sw i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; margin-left: -6px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); } .theme-opt .sw i:first-child { margin-left: 0; }
-  .theme-opt b { display: block; font-size: 15px; } .theme-opt small { display: block; color: #6b5f58; font-size: 13px; line-height: 1.35; }
-  .theme-opt .ck { margin-left: auto; font-weight: 700; color: #6f4e37; }
-  @media (max-width: 560px) { .theme-btn-text { display: none; } .theme-btn { padding: 7px 9px; } .topbar-right { gap: 6px; } .topbar .store-name { font-size: 15px !important; line-height: 1.25; } }
+  .topbar .theme-btn { margin-left: 8px; background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+</style>
+
+<style id="theme-styles">
+  /* ===================================================================
+     ระบบธีม: ธีมที่ใช้งานอยู่เก็บเป็น <html data-theme="...">
+     ธีมปกติ (default) = ไม่ override อะไรเลย
+     เพิ่มธีมใหม่: 1) เพิ่มบล็อก html[data-theme="ชื่อ"] ตรงนี้
+                   2) เพิ่มรายการใน THEMES ในสคริปต์ด้านล่าง
+     =================================================================== */
+
+  /* ---------- ธีม Christmas & New Year ---------- */
+  html[data-theme="christmas"] {
+    --xmas-pine: #1f5d47;
+    --xmas-pine-2: #2a7058;
+    --xmas-berry: #b8333c;
+    --xmas-gold: #f0b94a;
+    --xmas-snow: #d9ece2;
+    --xmas-cream: #fdf8ea;
+    --xmas-ink: #26372f;
+    --xmas-line: #eadfc0;
+    /* ชื่อตัวแปรที่ Styles.html น่าจะใช้ — ถ้าชื่อไม่ตรงจะไม่มีผลเสียอะไร */
+    --primary: #1f5d47; --primary-dark: #174836; --primary-light: #2a7058;
+    --accent: #b8333c; --brown: #1f5d47; --coffee: #1f5d47;
+    --bg: #d9ece2; --card: #fdf8ea; --surface: #fdf8ea; --border: #eadfc0; --text: #26372f;
+
+  --topbar-bg:
+    var(--xa-stockings) right 168px top 14px / 64px auto no-repeat,
+    var(--xa-reindeer) 47% 100% / 76px auto no-repeat,
+    var(--xa-garland) 0 0 / 220px 30px repeat-x,
+    var(--xa-drift) 0 100% / 120px 14px repeat-x,
+    linear-gradient(90deg, #1f5d47, #2a7058);
+  --topbar-bg-m:
+    var(--xa-garland) 0 0 / 220px 30px repeat-x,
+    var(--xa-drift) 0 100% / 120px 14px repeat-x,
+    linear-gradient(90deg, #1f5d47, #2a7058);
+  /* ภาพประกอบ SVG (วาดเอง) เก็บเป็นตัวแปร: แก้/เพิ่มภาพได้ที่นี่ */
+  --xa-reindeer: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2064%22%3E%3Cg%20stroke%3D%22%238a5a36%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M27%2024%20L21%209%20M21%209%20L14%207%20M21%2015%20L13%2015%22%2F%3E%3Cpath%20d%3D%22M53%2024%20L59%209%20M59%209%20L66%207%20M59%2015%20L67%2015%22%2F%3E%3C%2Fg%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2230%22%20rx%3D%228%22%20ry%3D%224.6%22%20fill%3D%22%23c98f5a%22%20transform%3D%22rotate%28-25%2020%2030%29%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2230%22%20rx%3D%228%22%20ry%3D%224.6%22%20fill%3D%22%23c98f5a%22%20transform%3D%22rotate%2825%2060%2030%29%22%2F%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2238%22%20rx%3D%2220%22%20ry%3D%2218%22%20fill%3D%22%23d9a066%22%2F%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2246%22%20rx%3D%2211%22%20ry%3D%228%22%20fill%3D%22%23f1cfa0%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2234%22%20r%3D%222.4%22%20fill%3D%22%233b2a20%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2234%22%20r%3D%222.4%22%20fill%3D%22%233b2a20%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2241%22%20r%3D%223%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.75%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2241%22%20r%3D%223%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.75%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2244%22%20r%3D%224.6%22%20fill%3D%22%23e53935%22%2F%3E%3Ccircle%20cx%3D%2238.6%22%20cy%3D%2242.6%22%20r%3D%221.3%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M0%2064%20Q10%2052%2024%2057%20Q40%2049%2056%2057%20Q70%2052%2080%2064%20Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23cfe0d6%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E");
+  --xa-stockings: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2074%2056%22%3E%3Cg%20transform%3D%22translate%280%2C2%29%20rotate%28-6%2014%204%29%20scale%281%29%22%3E%3Cpath%20d%3D%22M4%206%20H24%20V28%20Q24%2036%2032%2036%20Q40%2036%2040%2044%20Q40%2050%2034%2050%20H20%20Q4%2050%204%2032%20Z%22%20fill%3D%22%23d8343c%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2224%22%20height%3D%229%22%20rx%3D%223.5%22%20fill%3D%22%23fff%22%20stroke%3D%22%23e3e3e3%22%2F%3E%3Cellipse%20cx%3D%2233%22%20cy%3D%2244%22%20rx%3D%226%22%20ry%3D%224%22%20fill%3D%22%23fff%22%20opacity%3D%22.9%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2834%2C2%29%20rotate%288%2014%204%29%20scale%280.92%29%22%3E%3Cpath%20d%3D%22M4%206%20H24%20V28%20Q24%2036%2032%2036%20Q40%2036%2040%2044%20Q40%2050%2034%2050%20H20%20Q4%2050%204%2032%20Z%22%20fill%3D%22%23d8343c%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2224%22%20height%3D%229%22%20rx%3D%223.5%22%20fill%3D%22%23fff%22%20stroke%3D%22%23e3e3e3%22%2F%3E%3Cellipse%20cx%3D%2233%22%20cy%3D%2244%22%20rx%3D%226%22%20ry%3D%224%22%20fill%3D%22%23fff%22%20opacity%3D%22.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --xa-garland: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%2034%22%3E%3Cpath%20d%3D%22M0%203%20Q55%2030%20110%203%20Q165%2030%20220%203%22%20fill%3D%22none%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%221.6%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2210.6%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%232f5a48%22%2F%3E%3Cellipse%20cx%3D%2222%22%20cy%3D%2217.6%22%20rx%3D%223.4%22%20ry%3D%224.4%22%20fill%3D%22%23e53935%22%2F%3E%3Cellipse%20cx%3D%2221%22%20cy%3D%2216.2%22%20rx%3D%221%22%20ry%3D%221.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3Crect%20x%3D%2253%22%20y%3D%2215.5%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%232f5a48%22%2F%3E%3Cellipse%20cx%3D%2255%22%20cy%3D%2222.5%22%20rx%3D%223.4%22%20ry%3D%224.4%22%20fill%3D%22%23ffd54f%22%2F%3E%3Cellipse%20cx%3D%2254%22%20cy%3D%2221.1%22%20rx%3D%221%22%20ry%3D%221.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3Crect%20x%3D%2286%22%20y%3D%2210.6%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%232f5a48%22%2F%3E%3Cellipse%20cx%3D%2288%22%20cy%3D%2217.6%22%20rx%3D%223.4%22%20ry%3D%224.4%22%20fill%3D%22%2343a047%22%2F%3E%3Cellipse%20cx%3D%2287%22%20cy%3D%2216.2%22%20rx%3D%221%22%20ry%3D%221.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%2210.6%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%232f5a48%22%2F%3E%3Cellipse%20cx%3D%22132%22%20cy%3D%2217.6%22%20rx%3D%223.4%22%20ry%3D%224.4%22%20fill%3D%22%2342a5f5%22%2F%3E%3Cellipse%20cx%3D%22131%22%20cy%3D%2216.2%22%20rx%3D%221%22%20ry%3D%221.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3Crect%20x%3D%22163%22%20y%3D%2215.5%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%232f5a48%22%2F%3E%3Cellipse%20cx%3D%22165%22%20cy%3D%2222.5%22%20rx%3D%223.4%22%20ry%3D%224.4%22%20fill%3D%22%23ff8a3d%22%2F%3E%3Cellipse%20cx%3D%22164%22%20cy%3D%2221.1%22%20rx%3D%221%22%20ry%3D%221.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3Crect%20x%3D%22196%22%20y%3D%2210.6%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%232f5a48%22%2F%3E%3Cellipse%20cx%3D%22198%22%20cy%3D%2217.6%22%20rx%3D%223.4%22%20ry%3D%224.4%22%20fill%3D%22%23ec6fa8%22%2F%3E%3Cellipse%20cx%3D%22197%22%20cy%3D%2216.2%22%20rx%3D%221%22%20ry%3D%221.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3C%2Fsvg%3E");
+  --xa-drift: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2014%22%3E%3Cpath%20d%3D%22M0%2014%20V7%20Q15%20-1%2030%207%20T60%207%20T90%207%20T120%207%20V14%20Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M0%207%20Q15%20-1%2030%207%20T60%207%20T90%207%20T120%207%22%20fill%3D%22none%22%20stroke%3D%22%23cfe3d8%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E");
+  --xa-snowcap: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2020%22%3E%3Cpath%20d%3D%22M0%2020%20Q4%209%2016%2011%20Q22%202%2036%207%20Q50%201%2062%208%20Q78%203%2086%2011%20Q97%209%20100%2020%20Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23d4e4db%22%2F%3E%3C%2Fsvg%3E");
+  --xa-mascot: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2060%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2244%22%20r%3D%2214%22%20fill%3D%22%23fff%22%20stroke%3D%22%23cfe0d6%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2226%22%20r%3D%2210.5%22%20fill%3D%22%23fff%22%20stroke%3D%22%23cfe0d6%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2210%22%20width%3D%2218%22%20height%3D%229%22%20rx%3D%222%22%20fill%3D%22%232d2a2a%22%2F%3E%3Crect%20x%3D%2217%22%20y%3D%2218%22%20width%3D%2226%22%20height%3D%223.5%22%20rx%3D%221.7%22%20fill%3D%22%232d2a2a%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2216%22%20width%3D%2218%22%20height%3D%222.6%22%20fill%3D%22%23d8343c%22%2F%3E%3Ccircle%20cx%3D%2226.5%22%20cy%3D%2226%22%20r%3D%221.5%22%20fill%3D%22%232d2a2a%22%2F%3E%3Ccircle%20cx%3D%2233.5%22%20cy%3D%2226%22%20r%3D%221.5%22%20fill%3D%22%232d2a2a%22%2F%3E%3Cpolygon%20points%3D%2230%2C28%2038%2C30%2030%2C31.6%22%20fill%3D%22%23ff8a3d%22%2F%3E%3Ccircle%20cx%3D%2223.5%22%20cy%3D%2230%22%20r%3D%222.2%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2236.5%22%20cy%3D%2230%22%20r%3D%222.2%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M20%2035%20Q30%2040%2040%2035%22%20stroke%3D%22%23d8343c%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M16%2042%20L5%2034%20M44%2042%20L55%2033%22%20stroke%3D%22%238a5a36%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%224%22%20cy%3D%2233%22%20r%3D%223.4%22%20fill%3D%22%23d8343c%22%2F%3E%3Cg%20transform%3D%22translate%2860%2022%29%22%3E%3Cpath%20d%3D%22M2%208%20H34%20V26%20Q34%2036%2018%2036%20Q2%2036%202%2026%20Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23e1d6c2%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M34%2012%20Q46%2012%2044%2022%20Q42%2030%2033%2028%22%20fill%3D%22none%22%20stroke%3D%22%23e1d6c2%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M2%208%20H34%22%20stroke%3D%22%23d8343c%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M18%2029%20q-5%20-4%20-2%20-8%20q2%20-2%202%201%20q0%20-3%203%20-1%20q3%203%20-3%208z%22%20fill%3D%22%23d8343c%22%2F%3E%3Cpath%20d%3D%22M10%204%20q3%20-4%200%20-7%20M18%204%20q3%20-4%200%20-7%20M26%204%20q3%20-4%200%20-7%22%20stroke%3D%22%23b9b2a4%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --xa-scene: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20124%22%3E%3Cpath%20d%3D%22M0%20106%20Q60%2097%20130%20106%20T270%20106%20T410%20106%20T550%20106%20T690%20106%20T830%20106%20T1000%20106%20V124%20H0%20Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23cfe3d8%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20transform%3D%22translate%2824%2C106%29%20scale%280.8%29%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-8%22%20width%3D%226%22%20height%3D%229%22%20fill%3D%22%238a5a36%22%2F%3E%3Cpolygon%20points%3D%22-16%2C-6%200%2C-34%2016%2C-6%22%20fill%3D%22%23247a4e%22%2F%3E%3Cpolygon%20points%3D%22-13%2C-22%200%2C-48%2013%2C-22%22%20fill%3D%22%232f8f5f%22%2F%3E%3Cpath%20d%3D%22M-6%20-36%20L0%20-48%20L6%20-36%20Q0%20-32%20-6%20-36Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M-9%20-13%20Q0%20-6%209%20-13%20L12%20-8%20Q0%20-3%20-12%20-8Z%22%20fill%3D%22%23fff%22%20opacity%3D%22.9%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2852%2C106%29%20scale%280.55%29%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-8%22%20width%3D%226%22%20height%3D%229%22%20fill%3D%22%238a5a36%22%2F%3E%3Cpolygon%20points%3D%22-16%2C-6%200%2C-34%2016%2C-6%22%20fill%3D%22%232f8f5f%22%2F%3E%3Cpolygon%20points%3D%22-13%2C-22%200%2C-48%2013%2C-22%22%20fill%3D%22%233aa070%22%2F%3E%3Cpath%20d%3D%22M-6%20-36%20L0%20-48%20L6%20-36%20Q0%20-32%20-6%20-36Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M-9%20-13%20Q0%20-6%209%20-13%20L12%20-8%20Q0%20-3%20-12%20-8Z%22%20fill%3D%22%23fff%22%20opacity%3D%22.9%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M20%20110%20H318%22%20stroke%3D%22%238d8479%22%20stroke-width%3D%222.2%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%2254%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%2268%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%2282%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%2296%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22124%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22138%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22152%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22166%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22194%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22208%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22222%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22264%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22278%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22292%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Crect%20x%3D%22306%22%20y%3D%22109%22%20width%3D%228%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23a79c8d%22%2F%3E%3Cg%3E%3Cpath%20d%3D%22M118%2076%20Q116%2066%20124%2064%20Q126%2056%20134%2058%20Q142%2054%20146%2062%20Q152%2066%20146%2074%20Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23d8e6df%22%20transform%3D%22translate%28-4%20-24%29%22%2F%3E%3Crect%20x%3D%22114%22%20y%3D%2262%22%20width%3D%2210%22%20height%3D%2216%22%20rx%3D%222%22%20fill%3D%22%233a3a3a%22%2F%3E%3Crect%20x%3D%22111%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20rx%3D%222%22%20fill%3D%22%232a2a2a%22%2F%3E%3Crect%20x%3D%2286%22%20y%3D%2274%22%20width%3D%2262%22%20height%3D%2224%22%20rx%3D%2211%22%20fill%3D%22%232e8a62%22%2F%3E%3Crect%20x%3D%22132%22%20y%3D%2274%22%20width%3D%2216%22%20height%3D%2224%22%20rx%3D%228%22%20fill%3D%22%23256f4f%22%2F%3E%3Crect%20x%3D%2262%22%20y%3D%2260%22%20width%3D%2232%22%20height%3D%2240%22%20rx%3D%225%22%20fill%3D%22%23c9353d%22%2F%3E%3Crect%20x%3D%2258%22%20y%3D%2256%22%20width%3D%2240%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%238f2229%22%2F%3E%3Crect%20x%3D%2268%22%20y%3D%2266%22%20width%3D%2220%22%20height%3D%2214%22%20rx%3D%223%22%20fill%3D%22%23bfe6f5%22%2F%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%2286%22%20r%3D%224.4%22%20fill%3D%22%23ffd54f%22%2F%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%22101%22%20r%3D%228%22%20fill%3D%22%233a3a3a%22%2F%3E%3Ccircle%20cx%3D%22108%22%20cy%3D%22101%22%20r%3D%228%22%20fill%3D%22%233a3a3a%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22101%22%20r%3D%226.5%22%20fill%3D%22%233a3a3a%22%2F%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%22101%22%20r%3D%223%22%20fill%3D%22%23bdb6aa%22%2F%3E%3Ccircle%20cx%3D%22108%22%20cy%3D%22101%22%20r%3D%223%22%20fill%3D%22%23bdb6aa%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22101%22%20r%3D%222.4%22%20fill%3D%22%23bdb6aa%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M150%2090%20H166%22%20stroke%3D%22%233a3a3a%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22164%22%20y%3D%2282%22%20width%3D%2276%22%20height%3D%2220%22%20rx%3D%224%22%20fill%3D%22%232e8a62%22%2F%3E%3Crect%20x%3D%22164%22%20y%3D%2282%22%20width%3D%2276%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%23256f4f%22%2F%3E%3Ctext%20x%3D%22202%22%20y%3D%2297%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%227%22%20font-weight%3D%22700%22%20fill%3D%22%23ffe9a8%22%20text-anchor%3D%22middle%22%3ECOFFEE%3C%2Ftext%3E%3Ccircle%20cx%3D%22178%22%20cy%3D%22101%22%20r%3D%226%22%20fill%3D%22%233a3a3a%22%2F%3E%3Ccircle%20cx%3D%22226%22%20cy%3D%22101%22%20r%3D%226%22%20fill%3D%22%233a3a3a%22%2F%3E%3Cpath%20d%3D%22M168%2082%20Q166%2066%20176%2064%20Q186%2066%20184%2082Z%22%20fill%3D%22%23b98a5e%22%2F%3E%3Crect%20x%3D%22172%22%20y%3D%2262%22%20width%3D%228%22%20height%3D%224%22%20rx%3D%221.5%22%20fill%3D%22%238a5a36%22%2F%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2274%22%20r%3D%223.4%22%20fill%3D%22%23f6e2b3%22%2F%3E%3Cpath%20d%3D%22M188%2082%20Q186%2066%20196%2064%20Q206%2066%20204%2082Z%22%20fill%3D%22%23b98a5e%22%2F%3E%3Crect%20x%3D%22192%22%20y%3D%2262%22%20width%3D%228%22%20height%3D%224%22%20rx%3D%221.5%22%20fill%3D%22%238a5a36%22%2F%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%2274%22%20r%3D%223.4%22%20fill%3D%22%23f6e2b3%22%2F%3E%3Cpath%20d%3D%22M208%2082%20Q206%2066%20216%2064%20Q226%2066%20224%2082Z%22%20fill%3D%22%23b98a5e%22%2F%3E%3Crect%20x%3D%22212%22%20y%3D%2262%22%20width%3D%228%22%20height%3D%224%22%20rx%3D%221.5%22%20fill%3D%22%238a5a36%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%2274%22%20r%3D%223.4%22%20fill%3D%22%23f6e2b3%22%2F%3E%3Cpath%20d%3D%22M240%2090%20H252%22%20stroke%3D%22%233a3a3a%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%2282%22%20width%3D%2268%22%20height%3D%2220%22%20rx%3D%224%22%20fill%3D%22%23c9353d%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%2282%22%20width%3D%2268%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%23a62a31%22%2F%3E%3Ccircle%20cx%3D%22264%22%20cy%3D%22101%22%20r%3D%226%22%20fill%3D%22%233a3a3a%22%2F%3E%3Ccircle%20cx%3D%22304%22%20cy%3D%22101%22%20r%3D%226%22%20fill%3D%22%233a3a3a%22%2F%3E%3Crect%20x%3D%22258%22%20y%3D%2266%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%222%22%20fill%3D%22%2342a5f5%22%2F%3E%3Crect%20x%3D%22264.5%22%20y%3D%2266%22%20width%3D%223%22%20height%3D%2216%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22258%22%20y%3D%2272.5%22%20width%3D%2216%22%20height%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22278%22%20y%3D%2266%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%222%22%20fill%3D%22%232f8f5f%22%2F%3E%3Crect%20x%3D%22284.5%22%20y%3D%2266%22%20width%3D%223%22%20height%3D%2216%22%20fill%3D%22%23ffd54f%22%2F%3E%3Crect%20x%3D%22278%22%20y%3D%2272.5%22%20width%3D%2216%22%20height%3D%223%22%20fill%3D%22%23ffd54f%22%2F%3E%3Crect%20x%3D%22298%22%20y%3D%2266%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%222%22%20fill%3D%22%23ffd54f%22%2F%3E%3Crect%20x%3D%22304.5%22%20y%3D%2266%22%20width%3D%223%22%20height%3D%2216%22%20fill%3D%22%23d8343c%22%2F%3E%3Crect%20x%3D%22298%22%20y%3D%2272.5%22%20width%3D%2216%22%20height%3D%223%22%20fill%3D%22%23d8343c%22%2F%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%2246%22%20r%3D%226%22%20fill%3D%22%23fff%22%20stroke%3D%22%23d8e6df%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2236%22%20r%3D%228%22%20fill%3D%22%23fff%22%20stroke%3D%22%23d8e6df%22%2F%3E%3Ccircle%20cx%3D%22138%22%20cy%3D%2228%22%20r%3D%226%22%20fill%3D%22%23fff%22%20stroke%3D%22%23d8e6df%22%2F%3E%3Cg%3E%3Cellipse%20cx%3D%22386%22%20cy%3D%2294%22%20rx%3D%2217%22%20ry%3D%2215%22%20fill%3D%22%23b98a5e%22%2F%3E%3Cpath%20d%3D%22M374%2082%20H398%20V104%20H374Z%22%20fill%3D%22%232f8f5f%22%2F%3E%3Crect%20x%3D%22380%22%20y%3D%2286%22%20width%3D%2212%22%20height%3D%229%22%20rx%3D%222%22%20fill%3D%22%23256f4f%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%2266%22%20r%3D%2215%22%20fill%3D%22%23b98a5e%22%2F%3E%3Ccircle%20cx%3D%22374%22%20cy%3D%2254%22%20r%3D%226%22%20fill%3D%22%23b98a5e%22%2F%3E%3Ccircle%20cx%3D%22398%22%20cy%3D%2254%22%20r%3D%226%22%20fill%3D%22%23b98a5e%22%2F%3E%3Ccircle%20cx%3D%22374%22%20cy%3D%2254%22%20r%3D%223%22%20fill%3D%22%23e8b88a%22%2F%3E%3Ccircle%20cx%3D%22398%22%20cy%3D%2254%22%20r%3D%223%22%20fill%3D%22%23e8b88a%22%2F%3E%3Cellipse%20cx%3D%22386%22%20cy%3D%2271%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22%23f1cfa0%22%2F%3E%3Ccircle%20cx%3D%22380%22%20cy%3D%2264%22%20r%3D%222%22%20fill%3D%22%233b2a20%22%2F%3E%3Ccircle%20cx%3D%22392%22%20cy%3D%2264%22%20r%3D%222%22%20fill%3D%22%233b2a20%22%2F%3E%3Cellipse%20cx%3D%22386%22%20cy%3D%2269%22%20rx%3D%223%22%20ry%3D%222%22%20fill%3D%22%233b2a20%22%2F%3E%3Ccircle%20cx%3D%22374%22%20cy%3D%2271%22%20r%3D%223%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22398%22%20cy%3D%2271%22%20r%3D%223%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M376%2054%20q10%20-10%2020%200%20Z%22%20fill%3D%22%23d8343c%22%2F%3E%3Ccircle%20cx%3D%22396%22%20cy%3D%2246%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28446%200%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2294%22%20rx%3D%2216%22%20ry%3D%2215%22%20fill%3D%22%23c98f5a%22%2F%3E%3Cpath%20d%3D%22M-12%2082%20H12%20V104%20H-12Z%22%20fill%3D%22%232f8f5f%22%2F%3E%3Cpath%20d%3D%22M-9%2058%20L-14%2044%20M-14%2044%20L-20%2042%20M9%2058%20L14%2044%20M14%2044%20L20%2042%22%20stroke%3D%22%238a5a36%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2268%22%20rx%3D%2214%22%20ry%3D%2213%22%20fill%3D%22%23d9a066%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2273%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22%23f1cfa0%22%2F%3E%3Ccircle%20cx%3D%22-5%22%20cy%3D%2266%22%20r%3D%222%22%20fill%3D%22%233b2a20%22%2F%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2266%22%20r%3D%222%22%20fill%3D%22%233b2a20%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2272%22%20r%3D%223.4%22%20fill%3D%22%23e53935%22%2F%3E%3Ccircle%20cx%3D%22-10%22%20cy%3D%2272%22%20r%3D%222.6%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2272%22%20r%3D%222.6%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Crect%20x%3D%22402%22%20y%3D%2282%22%20width%3D%2228%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%23a5703f%22%2F%3E%3Crect%20x%3D%22408%22%20y%3D%2272%22%20width%3D%226%22%20height%3D%229%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22%20stroke%3D%22%23d9cdb8%22%2F%3E%3Crect%20x%3D%22418%22%20y%3D%2272%22%20width%3D%226%22%20height%3D%229%22%20rx%3D%221.5%22%20fill%3D%22%23d8343c%22%2F%3E%3Ccircle%20cx%3D%22410%22%20cy%3D%22101%22%20r%3D%225%22%20fill%3D%22%235a3a1e%22%2F%3E%3Ccircle%20cx%3D%22424%22%20cy%3D%22101%22%20r%3D%225%22%20fill%3D%22%235a3a1e%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Crect%20x%3D%22520%22%20y%3D%2270%22%20width%3D%22150%22%20height%3D%2236%22%20fill%3D%22%23a5703f%22%2F%3E%3Crect%20x%3D%22520%22%20y%3D%2270%22%20width%3D%22150%22%20height%3D%225%22%20fill%3D%22%238a5a36%22%2F%3E%3Cpolygon%20points%3D%22508%2C72%20595%2C36%20682%2C72%22%20fill%3D%22%237a4a28%22%2F%3E%3Cpath%20d%3D%22M512%2072%20L595%2040%20L678%2072%20Q650%2062%20622%2070%20Q595%2056%20568%2070%20Q540%2062%20512%2072Z%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22565%22%20y%3D%2252%22%20width%3D%2260%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%23f6e2b3%22%20stroke%3D%22%238a5a36%22%2F%3E%3Ctext%20x%3D%22595%22%20y%3D%2264%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%235a3a1e%22%20text-anchor%3D%22middle%22%3ECaf%C3%A9%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%2282%22%20width%3D%22110%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%233b2a20%22%2F%3E%3Crect%20x%3D%22556%22%20y%3D%2286%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%222%22%20fill%3D%22%23c9c9c9%22%2F%3E%3Crect%20x%3D%22560%22%20y%3D%2290%22%20width%3D%2214%22%20height%3D%225%22%20fill%3D%22%23888%22%2F%3E%3Crect%20x%3D%22590%22%20y%3D%2294%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22606%22%20y%3D%2294%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%221.5%22%20fill%3D%22%23d8343c%22%2F%3E%3Crect%20x%3D%22622%22%20y%3D%2294%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22526%22%20cy%3D%2276%22%20r%3D%222.8%22%20fill%3D%22%23e53935%22%2F%3E%3Ccircle%20cx%3D%22540%22%20cy%3D%2279%22%20r%3D%222.8%22%20fill%3D%22%23ffd54f%22%2F%3E%3Ccircle%20cx%3D%22554%22%20cy%3D%2276%22%20r%3D%222.8%22%20fill%3D%22%2343a047%22%2F%3E%3Ccircle%20cx%3D%22568%22%20cy%3D%2279%22%20r%3D%222.8%22%20fill%3D%22%2342a5f5%22%2F%3E%3Ccircle%20cx%3D%22582%22%20cy%3D%2276%22%20r%3D%222.8%22%20fill%3D%22%23e53935%22%2F%3E%3Ccircle%20cx%3D%22596%22%20cy%3D%2279%22%20r%3D%222.8%22%20fill%3D%22%23ffd54f%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%2276%22%20r%3D%222.8%22%20fill%3D%22%2343a047%22%2F%3E%3Ccircle%20cx%3D%22624%22%20cy%3D%2279%22%20r%3D%222.8%22%20fill%3D%22%2342a5f5%22%2F%3E%3Ccircle%20cx%3D%22638%22%20cy%3D%2276%22%20r%3D%222.8%22%20fill%3D%22%23e53935%22%2F%3E%3Ccircle%20cx%3D%22652%22%20cy%3D%2279%22%20r%3D%222.8%22%20fill%3D%22%23ffd54f%22%2F%3E%3Crect%20x%3D%22640%22%20y%3D%2286%22%20width%3D%2224%22%20height%3D%2218%22%20rx%3D%223%22%20fill%3D%22%232d2d2d%22%2F%3E%3Ctext%20x%3D%22652%22%20y%3D%2298%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%226%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EOPEN%3C%2Ftext%3E%3Cg%3E%3Ccircle%20cx%3D%22722%22%20cy%3D%2292%22%20r%3D%2215%22%20fill%3D%22%23fff%22%20stroke%3D%22%23cfe0d6%22%2F%3E%3Ccircle%20cx%3D%22722%22%20cy%3D%2268%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20stroke%3D%22%23cfe0d6%22%2F%3E%3Ccircle%20cx%3D%22722%22%20cy%3D%2250%22%20r%3D%229%22%20fill%3D%22%23fff%22%20stroke%3D%22%23cfe0d6%22%2F%3E%3Crect%20x%3D%22714%22%20y%3D%2230%22%20width%3D%2216%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%232d2a2a%22%2F%3E%3Crect%20x%3D%22709%22%20y%3D%2242%22%20width%3D%2226%22%20height%3D%223.4%22%20rx%3D%221.7%22%20fill%3D%22%232d2a2a%22%2F%3E%3Crect%20x%3D%22714%22%20y%3D%2238%22%20width%3D%2216%22%20height%3D%223%22%20fill%3D%22%23d8343c%22%2F%3E%3Ccircle%20cx%3D%22718.5%22%20cy%3D%2249%22%20r%3D%221.4%22%20fill%3D%22%232d2a2a%22%2F%3E%3Ccircle%20cx%3D%22725.5%22%20cy%3D%2249%22%20r%3D%221.4%22%20fill%3D%22%232d2a2a%22%2F%3E%3Cpolygon%20points%3D%22722%2C52%20731%2C54%20722%2C55%22%20fill%3D%22%23ff8a3d%22%2F%3E%3Cpath%20d%3D%22M712%2059%20Q722%2064%20732%2059%22%20stroke%3D%22%23d8343c%22%20stroke-width%3D%224.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M706%2070%20L694%2060%20M738%2070%20L750%2062%22%20stroke%3D%22%238a5a36%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22722%22%20cy%3D%2268%22%20r%3D%221.5%22%20fill%3D%22%232d2a2a%22%2F%3E%3Ccircle%20cx%3D%22722%22%20cy%3D%2276%22%20r%3D%221.5%22%20fill%3D%22%232d2a2a%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28800%2C106%29%22%3E%3Crect%20x%3D%22-5%22%20y%3D%22-12%22%20width%3D%2210%22%20height%3D%2213%22%20fill%3D%22%238a5a36%22%2F%3E%3Cpolygon%20points%3D%22-30%2C-10%200%2C-52%2030%2C-10%22%20fill%3D%22%23247a4e%22%2F%3E%3Cpolygon%20points%3D%22-25%2C-36%200%2C-78%2025%2C-36%22%20fill%3D%22%232f8f5f%22%2F%3E%3Cpolygon%20points%3D%22-18%2C-60%200%2C-96%2018%2C-60%22%20fill%3D%22%233aa070%22%2F%3E%3Cpolygon%20points%3D%220%2C-108%203%2C-100%2011%2C-100%205%2C-95%207%2C-87%200%2C-92%20-7%2C-87%20-5%2C-95%20-11%2C-100%20-3%2C-100%22%20fill%3D%22%23ffd54f%22%2F%3E%3Ccircle%20cx%3D%22-12%22%20cy%3D%22-22%22%20r%3D%223.6%22%20fill%3D%22%23e53935%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%22-26%22%20r%3D%223.6%22%20fill%3D%22%23ffd54f%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22-14%22%20r%3D%223.6%22%20fill%3D%22%2342a5f5%22%2F%3E%3Ccircle%20cx%3D%22-4%22%20cy%3D%22-48%22%20r%3D%223.6%22%20fill%3D%22%23ffd54f%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%22-60%22%20r%3D%223.6%22%20fill%3D%22%23e53935%22%2F%3E%3Ccircle%20cx%3D%22-8%22%20cy%3D%22-70%22%20r%3D%223.2%22%20fill%3D%22%2342a5f5%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-14%22%20r%3D%223.6%22%20fill%3D%22%23ec6fa8%22%2F%3E%3Cpath%20d%3D%22M-22%20-28%20Q0%20-18%2024%20-30%20M-14%20-50%20Q2%20-42%2016%20-52%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-dasharray%3D%222%203%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Cellipse%20cx%3D%22872%22%20cy%3D%2298%22%20rx%3D%2217%22%20ry%3D%229%22%20fill%3D%22%23e8873a%22%2F%3E%3Cpath%20d%3D%22M886%20100%20Q904%2090%20898%20105%20Q890%20108%20880%20104Z%22%20fill%3D%22%23e8873a%22%2F%3E%3Cpath%20d%3D%22M894%2098%20Q902%2094%20898%20103Z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22857%22%20cy%3D%2294%22%20r%3D%228%22%20fill%3D%22%23e8873a%22%2F%3E%3Cpolygon%20points%3D%22850%2C89%20852%2C80%20858%2C87%22%20fill%3D%22%23e8873a%22%2F%3E%3Cpolygon%20points%3D%22858%2C87%20862%2C81%20864%2C90%22%20fill%3D%22%23e8873a%22%2F%3E%3Cpath%20d%3D%22M851%2097%20Q857%20102%20863%2097%20Q860%20103%20855%20102Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M853%2093%20q2%201.6%204%200%22%20stroke%3D%22%233b2a20%22%20stroke-width%3D%221.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22858%22%20cy%3D%2297%22%20r%3D%221.3%22%20fill%3D%22%233b2a20%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Crect%20x%3D%22954%22%20y%3D%2262%22%20width%3D%226%22%20height%3D%2244%22%20fill%3D%22%238a5a36%22%2F%3E%3Crect%20x%3D%22920%22%20y%3D%2250%22%20width%3D%2276%22%20height%3D%2238%22%20rx%3D%224%22%20fill%3D%22%23c58a50%22%20stroke%3D%22%238a5a36%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M918%2052%20Q926%2042%20936%2048%20Q946%2040%20958%2047%20Q970%2041%20980%2047%20Q990%2044%20998%2052Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23d4e4db%22%2F%3E%3Ctext%20x%3D%22958%22%20y%3D%2266%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%228%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EWe%20Are%20Young%20Cafe%3C%2Ftext%3E%3Ctext%20x%3D%22958%22%20y%3D%2276%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%225.6%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EMerry%20Christmas%20%26amp%3B%3C%2Ftext%3E%3Ctext%20x%3D%22958%22%20y%3D%2284%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%225.6%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EHappy%20New%20Year%3C%2Ftext%3E%3C%2Fg%3E%3Crect%20x%3D%22966%22%20y%3D%2292%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%222%22%20fill%3D%22%23d8343c%22%2F%3E%3Crect%20x%3D%22971.5%22%20y%3D%2292%22%20width%3D%223%22%20height%3D%2214%22%20fill%3D%22%23ffd54f%22%2F%3E%3Crect%20x%3D%22982%22%20y%3D%2296%22%20width%3D%2211%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22%2342a5f5%22%2F%3E%3Crect%20x%3D%22986%22%20y%3D%2296%22%20width%3D%223%22%20height%3D%2210%22%20fill%3D%22%23fff%22%2F%3E%3Cg%20transform%3D%22translate%28918%2C106%29%20scale%280.6%29%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-8%22%20width%3D%226%22%20height%3D%229%22%20fill%3D%22%238a5a36%22%2F%3E%3Cpolygon%20points%3D%22-16%2C-6%200%2C-34%2016%2C-6%22%20fill%3D%22%232f8f5f%22%2F%3E%3Cpolygon%20points%3D%22-13%2C-22%200%2C-48%2013%2C-22%22%20fill%3D%22%233aa070%22%2F%3E%3Cpath%20d%3D%22M-6%20-36%20L0%20-48%20L6%20-36%20Q0%20-32%20-6%20-36Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M-9%20-13%20Q0%20-6%209%20-13%20L12%20-8%20Q0%20-3%20-12%20-8Z%22%20fill%3D%22%23fff%22%20opacity%3D%22.9%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28992%2C106%29%20scale%280.5%29%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-8%22%20width%3D%226%22%20height%3D%229%22%20fill%3D%22%238a5a36%22%2F%3E%3Cpolygon%20points%3D%22-16%2C-6%200%2C-34%2016%2C-6%22%20fill%3D%22%23247a4e%22%2F%3E%3Cpolygon%20points%3D%22-13%2C-22%200%2C-48%2013%2C-22%22%20fill%3D%22%232f8f5f%22%2F%3E%3Cpath%20d%3D%22M-6%20-36%20L0%20-48%20L6%20-36%20Q0%20-32%20-6%20-36Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M-9%20-13%20Q0%20-6%209%20-13%20L12%20-8%20Q0%20-3%20-12%20-8Z%22%20fill%3D%22%23fff%22%20opacity%3D%22.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --xa-i1: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%2021%20Q9%206%2016%2018%20Q9%2025%203%2021Z%22%20fill%3D%22%232f8f5f%22%2F%3E%3Cpath%20d%3D%22M29%2021%20Q23%206%2016%2018%20Q23%2025%2029%2021Z%22%20fill%3D%22%23247a4e%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2220%22%20r%3D%222.8%22%20fill%3D%22%23d8343c%22%2F%3E%3Ccircle%20cx%3D%2218.4%22%20cy%3D%2220%22%20r%3D%222.8%22%20fill%3D%22%23d8343c%22%2F%3E%3Ccircle%20cx%3D%2216.2%22%20cy%3D%2224.2%22%20r%3D%222.8%22%20fill%3D%22%23c62a33%22%2F%3E%3C%2Fsvg%3E");
+  --xa-i2: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2221%22%20rx%3D%229%22%20ry%3D%2210.5%22%20fill%3D%22%237a4a2a%22%20transform%3D%22rotate%28-18%2016%2021%29%22%2F%3E%3Cpath%20d%3D%22M13%2013%20Q19%2021%2014%2030%22%20stroke%3D%22%234a2a14%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpolygon%20points%3D%228%2C13%2018%2C1%2026%2C12%22%20fill%3D%22%23d8343c%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2211%22%20width%3D%2221%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%222.5%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E");
+  --xa-i3: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%2214%22%20y%3D%2227%22%20width%3D%224%22%20height%3D%224%22%20fill%3D%22%238a5a36%22%2F%3E%3Cpolygon%20points%3D%2216%2C6%208%2C15%2024%2C15%22%20fill%3D%22%233aa070%22%2F%3E%3Cpolygon%20points%3D%2216%2C12%206%2C23%2026%2C23%22%20fill%3D%22%232f8f5f%22%2F%3E%3Cpolygon%20points%3D%2216%2C19%204%2C30%2028%2C30%22%20fill%3D%22%23247a4e%22%2F%3E%3Cpolygon%20points%3D%2216%2C0%2017.8%2C4%2022%2C4.4%2018.8%2C7%2019.8%2C11%2016%2C8.8%2012.2%2C11%2013.2%2C7%2010%2C4.4%2014.2%2C4%22%20fill%3D%22%23ffd54f%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2220%22%20r%3D%221.6%22%20fill%3D%22%23e53935%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2226%22%20r%3D%221.6%22%20fill%3D%22%23ffd54f%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2227%22%20r%3D%221.6%22%20fill%3D%22%2342a5f5%22%2F%3E%3C%2Fsvg%3E");
+  --xa-i4: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%225%22%20y%3D%2214%22%20width%3D%2222%22%20height%3D%2215%22%20rx%3D%222%22%20fill%3D%22%23e04b53%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%2226%22%20height%3D%226%22%20rx%3D%222%22%20fill%3D%22%23c9353d%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2210%22%20width%3D%224%22%20height%3D%2219%22%20fill%3D%22%23f5d36a%22%2F%3E%3Cpath%20d%3D%22M16%2010%20Q8%200%207%206%20Q8%2011%2016%2010Z%22%20fill%3D%22%23f5d36a%22%2F%3E%3Cpath%20d%3D%22M16%2010%20Q24%200%2025%206%20Q24%2011%2016%2010Z%22%20fill%3D%22%23f0bd3c%22%2F%3E%3C%2Fsvg%3E");
+  --xa-i5: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%2021%20Q9%206%2016%2018%20Q9%2025%203%2021Z%22%20fill%3D%22%232f8f5f%22%2F%3E%3Cpath%20d%3D%22M29%2021%20Q23%206%2016%2018%20Q23%2025%2029%2021Z%22%20fill%3D%22%23247a4e%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2220%22%20r%3D%222.8%22%20fill%3D%22%23d8343c%22%2F%3E%3Ccircle%20cx%3D%2218.4%22%20cy%3D%2220%22%20r%3D%222.8%22%20fill%3D%22%23d8343c%22%2F%3E%3Ccircle%20cx%3D%2216.2%22%20cy%3D%2224.2%22%20r%3D%222.8%22%20fill%3D%22%23c62a33%22%2F%3E%3C%2Fsvg%3E");
+  --xa-i6: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M8%208%20L24%208%20L26%2028%20Q16%2031%206%2028%20Z%22%20fill%3D%22%23a9743f%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%224%22%20width%3D%2216%22%20height%3D%226%22%20rx%3D%222%22%20fill%3D%22%238a5a36%22%2F%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2219%22%20rx%3D%225.5%22%20ry%3D%226.5%22%20fill%3D%22%23f6e2b3%22%2F%3E%3Cpath%20d%3D%22M14%2016%20Q18%2019%2015%2023%22%20stroke%3D%22%237a4a2a%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+  --xa-i7: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M11%2029%20V12%20Q11%204%2018%204%20Q26%204%2026%2012%22%20fill%3D%22none%22%20stroke%3D%22%23e9c9cc%22%20stroke-width%3D%228.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2029%20V12%20Q11%204%2018%204%20Q26%204%2026%2012%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2029%20V12%20Q11%204%2018%204%20Q26%204%2026%2012%22%20fill%3D%22none%22%20stroke%3D%22%23d8343c%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%223.5%204.5%22%2F%3E%3C%2Fsvg%3E");
+  --xa-deer: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2064%22%3E%3Cg%20stroke%3D%22%238a5a36%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M27%2024%20L21%209%20M21%209%20L14%207%20M21%2015%20L13%2015%22%2F%3E%3Cpath%20d%3D%22M53%2024%20L59%209%20M59%209%20L66%207%20M59%2015%20L67%2015%22%2F%3E%3C%2Fg%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2230%22%20rx%3D%228%22%20ry%3D%224.6%22%20fill%3D%22%23c98f5a%22%20transform%3D%22rotate%28-25%2020%2030%29%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2230%22%20rx%3D%228%22%20ry%3D%224.6%22%20fill%3D%22%23c98f5a%22%20transform%3D%22rotate%2825%2060%2030%29%22%2F%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2238%22%20rx%3D%2220%22%20ry%3D%2218%22%20fill%3D%22%23d9a066%22%2F%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2246%22%20rx%3D%2211%22%20ry%3D%228%22%20fill%3D%22%23f1cfa0%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2234%22%20r%3D%222.4%22%20fill%3D%22%233b2a20%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2234%22%20r%3D%222.4%22%20fill%3D%22%233b2a20%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2241%22%20r%3D%223%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.75%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2241%22%20r%3D%223%22%20fill%3D%22%23f4a3a3%22%20opacity%3D%22.75%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2244%22%20r%3D%224.6%22%20fill%3D%22%23e53935%22%2F%3E%3Ccircle%20cx%3D%2238.6%22%20cy%3D%2242.6%22%20r%3D%221.3%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E");
+  }
+  html[data-theme="christmas"] body { background: var(--xmas-snow); color: var(--xmas-ink); }
+  html[data-theme="christmas"] #screen-loading,
+  html[data-theme="christmas"] #screen-auth,
+  html[data-theme="christmas"] #screen-pending { background: var(--xa-scene) center bottom / min(1000px, 100%) auto no-repeat, var(--xmas-snow); color: var(--xmas-ink); padding-bottom: 130px; }
+  html[data-theme="christmas"] .auth-card { background: var(--xmas-cream); border-color: var(--xmas-line); border-top: 4px solid var(--xmas-berry); border-radius: 16px; }
+  html[data-theme="christmas"] .auth-tab.active { background: var(--xmas-pine); border-color: var(--xmas-pine); }
+  html[data-theme="christmas"] .auth-tab,
+  html[data-theme="christmas"] .auth-card input { border-color: var(--xmas-line); }
+  html[data-theme="christmas"] .auth-card input:focus { border-color: var(--xmas-pine); }
+  html[data-theme="christmas"] .auth-btn { background: var(--xmas-berry); }
+  html[data-theme="christmas"] .auth-btn.alt { background: #fff; color: var(--xmas-pine); border-color: var(--xmas-pine); }
+  html[data-theme="christmas"] .pw-toggle { color: var(--xmas-pine); }
+
+  /* แถบบน: เขียวสน + ไฟประดับ + กวางเรนเดียร์ + ถุงเท้า + กองหิมะที่ขอบล่าง */
+  html[data-theme="christmas"] .topbar { background: var(--topbar-bg); color: #fff; padding-top: 22px; padding-bottom: 18px; }
+  @media (max-width: 640px) { html[data-theme="christmas"] .topbar { background: var(--topbar-bg-m); } }
+  html[data-theme="christmas"] .topbar .store-name::after {
+    content: "  ·  Merry Christmas & Happy New Year";
+    font-weight: 400; font-size: .78em; color: var(--xmas-gold); white-space: nowrap;
+  }
+  @media (max-width: 640px) { html[data-theme="christmas"] .topbar .store-name::after { content: none; } }
+  html[data-theme="christmas"] .role-badge { background: var(--xmas-gold); color: var(--xmas-pine); font-weight: 700; }
+  html[data-theme="christmas"] .sidebar { border-color: var(--xmas-line); }
+  html[data-theme="christmas"] .bottom-nav { border-top: 2px solid var(--xmas-gold); }
+
+  /* ไอคอนท้ายเมนูซ้าย (เรียงตามลำดับเมนู 1-7) */
+  html[data-theme="christmas"] #sidebar-nav > *::after { content: ""; flex: none; float: right; width: 24px; height: 24px; margin-left: auto; background-repeat: no-repeat; background-position: center; background-size: contain; }
+  html[data-theme="christmas"] #sidebar-nav > *:nth-child(1)::after { background-image: var(--xa-i1); }
+  html[data-theme="christmas"] #sidebar-nav > *:nth-child(2)::after { background-image: var(--xa-i2); }
+  html[data-theme="christmas"] #sidebar-nav > *:nth-child(3)::after { background-image: var(--xa-i3); }
+  html[data-theme="christmas"] #sidebar-nav > *:nth-child(4)::after { background-image: var(--xa-i4); }
+  html[data-theme="christmas"] #sidebar-nav > *:nth-child(5)::after { background-image: var(--xa-i5); }
+  html[data-theme="christmas"] #sidebar-nav > *:nth-child(6)::after { background-image: var(--xa-i6); }
+  html[data-theme="christmas"] #sidebar-nav > *:nth-child(7)::after { background-image: var(--xa-i7); }
+
+  /* ฉากท้ายหน้า: รถไฟขนเมล็ดกาแฟ ร้านกาแฟ และเพื่อน ๆ */
+  html[data-theme="christmas"] #main-content::after { content: ""; display: block; height: 130px; margin-top: 28px; background: var(--xa-scene) center bottom / min(1000px, 100%) auto no-repeat; pointer-events: none; }
+
+  /* หิมะ */
+  #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+  /* ---------- กล่องเลือกธีม (เฉพาะ Admin) ---------- */
+  #theme-dialog { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(20,14,10,.55); font-family: -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  #theme-dialog.open { display: flex; }
+  .theme-box { background: #fff; color: #2c2422; width: 100%; max-width: 440px; max-height: 90vh; overflow: auto; border-radius: 14px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  .theme-box h2 { margin: 0 0 4px; font-size: 18px; }
+  .theme-box .sub { margin: 0 0 14px; color: #7a6f68; font-size: 13.5px; }
+  .theme-item { border: 1.5px solid #e6ded7; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .theme-item.active { border-color: #2e7d32; background: #f3faf3; }
+  .theme-item .row { display: flex; align-items: center; gap: 10px; }
+  .theme-item .swatch { display: flex; flex: none; }
+  .theme-item .swatch i { width: 18px; height: 28px; display: block; }
+  .theme-item .swatch i:first-child { border-radius: 6px 0 0 6px; }
+  .theme-item .swatch i:last-child { border-radius: 0 6px 6px 0; }
+  .theme-item .name { font-weight: 700; font-size: 15px; }
+  .theme-item .desc { font-size: 12.5px; color: #7a6f68; margin-top: 2px; }
+  .theme-item .tag { margin-left: auto; font-size: 12px; font-weight: 700; color: #2e7d32; white-space: nowrap; }
+  .theme-item .acts { display: flex; gap: 8px; margin-top: 10px; }
+  .theme-item .acts button { flex: 1; padding: 10px; font-size: 14px; border-radius: 8px; cursor: pointer; border: 2px solid #6f4e37; background: #fff; color: #6f4e37; font-weight: 700; }
+  .theme-item .acts button.go { background: #6f4e37; color: #fff; }
+  .theme-item .acts button:disabled { opacity: .5; cursor: default; }
+  .theme-status { min-height: 18px; font-size: 13px; margin: 6px 0 10px; white-space: pre-line; }
+  .theme-status.err { color: #e53935; }
+  .theme-status.ok { color: #2e7d32; }
+  .theme-close { width: 100%; padding: 12px; border: 0; border-radius: 8px; background: #efe8e1; color: #2c2422; font-size: 14px; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -51,18 +156,18 @@
 <!-- สมัคร / เข้าสู่ระบบ -->
 <div id="screen-auth" class="hidden">
   <form class="auth-card" id="auth-form">
-    <h1>We Are Young - ระบบจัดการสต๊อกเมล็ดกาแฟ</h1>
+    <h1>ระบบจัดการสต๊อกเมล็ดกาแฟ</h1>
     <p class="sub" id="auth-sub">เข้าสู่ระบบเพื่อใช้งาน</p>
     <div class="auth-tabs">
       <button type="button" class="auth-tab active" id="tab-login">เข้าสู่ระบบ</button>
       <button type="button" class="auth-tab" id="tab-signup">สมัครใช้งาน</button>
     </div>
-    <label for="username">ชื่อผู้ใช้ (User name)</label>
-    <input id="username" type="text" autocomplete="username" autocapitalize="none" required placeholder="เช่น somchai">
-    <div id="email-row" class="hidden">
-      <label for="email">อีเมล <span style="font-weight:400;color:#7a6f68;">(ไม่บังคับ)</span></label>
-      <input id="email" type="email" autocomplete="email" placeholder="ไม่กรอกก็ได้">
+    <div id="name-row" class="hidden">
+      <label for="name">ชื่อที่แสดง</label>
+      <input id="name" type="text" autocomplete="name" placeholder="เช่น สมชาย">
     </div>
+    <label for="email">อีเมล</label>
+    <input id="email" type="email" autocomplete="email" required placeholder="name@example.com">
     <label for="password">รหัสผ่าน</label>
     <div class="pw-wrap">
       <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร">
@@ -88,16 +193,10 @@
 <div id="app-root" style="display:none;">
   <div id="app">
     <div class="topbar">
-      <div class="store-name" id="store-name-label">We Are Young - ระบบจัดการสต๊อกเมล็ดกาแฟ</div>
-      <div class="topbar-right">
-        <div class="theme-picker">
-          <button type="button" class="theme-btn" id="theme-btn" aria-haspopup="true" aria-expanded="false" aria-label="เลือกธีม"><span aria-hidden="true">🎨</span><span class="theme-btn-text">ธีม</span></button>
-          <div class="theme-menu" id="theme-menu" hidden role="menu"></div>
-        </div>
-        <div class="user-chip">
-          <div><span id="current-user-name">-</span><button class="logout-btn" id="btn-logout">ออก</button></div>
-          <div id="current-user-role" class="role-badge badge">-</div>
-        </div>
+      <div class="store-name" id="store-name-label">ระบบจัดการสต๊อกเมล็ดกาแฟ</div>
+      <div class="user-chip">
+        <div><span id="current-user-name">-</span><button class="theme-btn hidden" id="btn-theme" type="button">ธีม</button><button class="logout-btn" id="btn-logout">ออก</button></div>
+        <div id="current-user-role" class="role-badge badge">-</div>
       </div>
     </div>
     <div class="layout">
@@ -113,6 +212,17 @@
   <div class="modal-box" id="modal-box"></div>
 </div>
 
+<!-- เลือกธีม: เปิดได้เฉพาะ Admin -->
+<div id="theme-dialog" role="dialog" aria-modal="true" aria-labelledby="theme-title">
+  <div class="theme-box">
+    <h2 id="theme-title">เลือกธีมของระบบ</h2>
+    <p class="sub">ธีมที่เปิดใช้งานจะเปลี่ยนให้พนักงานทุกคนที่เปิดระบบ</p>
+    <div id="theme-list"></div>
+    <div class="theme-status" id="theme-status"></div>
+    <button class="theme-close" id="theme-close" type="button">ปิด</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ====== ใส่ค่าจาก Supabase > Project Settings > API ======
@@ -121,7 +231,7 @@ var SUPABASE_ANON_KEY = 'sb_publishable_WjWyqhUYjyk1FTekMgGDpQ_6jqiYKfm';
 // ==========================================================
 
 // รายการไฟล์ใน pages/ ที่จะโหลดเข้าแอป (ไฟล์ไหนไม่มีจะข้ามไปเฉยๆ)
-var PAGE_FILES = ['Dashboard', 'ReceiveStock', 'OpenBag', 'WasteLog', 'DailyClosing', 'WeeklyReport',
+var PAGE_FILES = ['Dashboard', 'ReceiveStock', 'OpenBag', 'DailyClosing', 'WeeklyReport',
                   'PurchaseOrder', 'StockCount', 'BeanMaster', 'UserManagement'];
 
 window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -150,6 +260,158 @@ function makeRunner(ok, fail) {
   });
 }
 window.google = { script: { run: makeRunner(null, null) } };
+
+// ---------- ระบบธีม ----------
+// - ธีมที่ใช้งาน เก็บในตาราง app_settings (key = 'active_theme') ทุกคนอ่านได้
+// - เปลี่ยนธีมได้เฉพาะ Admin: ปุ่มจะโผล่เฉพาะ Admin และฐานข้อมูลบังคับสิทธิ์ซ้ำด้วย RLS
+//   (ดู theme-migration.sql)
+var ThemeMgr = (function () {
+  var THEMES = [
+    { id: 'default',   name: 'ธีมปกติ',               desc: 'โทนกาแฟน้ำตาลของร้าน',                         swatch: ['#6f4e37', '#f5f2ee', '#e6ded7'], color: '#6f4e37' },
+    { id: 'christmas', name: 'Christmas & New Year',  desc: 'ไฟประดับ กวางเรนเดียร์ หิมะ และฉากรถไฟขนเมล็ดกาแฟ', swatch: ['#1f5d47', '#b8333c', '#f0b94a'], color: '#1f5d47' }
+  ];
+  var KEY = 'active_theme', LS = 'way_active_theme';
+  var ADMIN_RE = /admin|แอดมิน|ผู้ดูแล/i;
+  var saved = 'default', shown = 'default', isAdm = false, busy = false;
+  var $t = function (id) { return document.getElementById(id); };
+
+  function find(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return null; }
+
+  // ---- หิมะ (canvas เบา ๆ หยุดเมื่อแท็บถูกซ่อน / ผู้ใช้ปิดแอนิเมชัน) ----
+  var Snow = (function () {
+    var c, x, flakes = [], raf = 0, on = false;
+    function size() { c.width = window.innerWidth; c.height = window.innerHeight; }
+    function make(top) { return { x: Math.random() * c.width, y: top ? -10 : Math.random() * c.height, r: 1.2 + Math.random() * 2.4, s: .35 + Math.random() * .9, d: Math.random() * 6.28 }; }
+    function tick() {
+      if (!on) return;
+      x.clearRect(0, 0, c.width, c.height);
+      x.fillStyle = '#fff'; x.strokeStyle = 'rgba(31,93,71,.28)'; x.lineWidth = 1;
+      for (var i = 0; i < flakes.length; i++) {
+        var p = flakes[i];
+        p.y += p.s; p.d += .012; p.x += Math.sin(p.d) * .45;
+        if (p.y > c.height + 6) { flakes[i] = make(true); continue; }
+        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); x.stroke();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function start() {
+      if (on) return;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!c) {
+        c = document.createElement('canvas'); c.id = 'snow-canvas'; c.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(c); x = c.getContext('2d');
+        window.addEventListener('resize', size);
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) { cancelAnimationFrame(raf); } else if (on) { raf = requestAnimationFrame(tick); }
+        });
+      }
+      size();
+      var n = Math.max(24, Math.min(70, Math.round(c.width / 22)));
+      flakes = []; for (var i = 0; i < n; i++) flakes.push(make(false));
+      on = true; c.style.display = ''; raf = requestAnimationFrame(tick);
+    }
+    function stop() { on = false; cancelAnimationFrame(raf); if (c) { x.clearRect(0, 0, c.width, c.height); c.style.display = 'none'; } }
+    return { start: start, stop: stop };
+  })();
+
+  function apply(id) {
+    var t = find(id) || find('default');
+    shown = t.id;
+    document.documentElement.setAttribute('data-theme', t.id);
+    var m = $t('meta-theme-color'); if (m) m.setAttribute('content', t.color);
+    if (t.id === 'christmas') Snow.start(); else Snow.stop();
+  }
+
+  function cache(id) { try { localStorage.setItem(LS, id); } catch (e) {} }
+  function cached() { try { return localStorage.getItem(LS); } catch (e) { return null; } }
+
+  async function fetchActive() {
+    try {
+      var r = await db.from('app_settings').select('value').eq('key', KEY).maybeSingle();
+      if (r.error || !r.data) return;
+      var id = r.data.value && r.data.value.id;
+      if (find(id)) { saved = id; cache(id); if (!$t('theme-dialog').classList.contains('open')) apply(id); }
+    } catch (e) { /* ตารางยังไม่ถูกสร้าง -> ใช้ธีมที่แคชไว้/ธีมปกติ */ }
+  }
+
+  function syncBtn() { var b = $t('btn-theme'); if (b) b.classList.toggle('hidden', !isAdm); }
+
+  async function refreshRole(email) {
+    var a = false;
+    try {
+      var r = await db.from('users').select('role').eq('email', email).maybeSingle();
+      if (!r.error && r.data) a = ADMIN_RE.test(String(r.data.role || ''));
+    } catch (e) {}
+    isAdm = a; syncBtn();
+  }
+  // สำรอง: อ่านจากป้ายสิทธิ์บนแถบบน (กรณีชื่อคอลัมน์ในตาราง users ไม่ใช่ role)
+  function recheckFromBadge() {
+    if (isAdm) return;
+    var b = $t('current-user-role');
+    if (b && ADMIN_RE.test(b.textContent || '')) { isAdm = true; syncBtn(); }
+  }
+
+  function setStatus(msg, kind) { var s = $t('theme-status'); s.textContent = msg || ''; s.className = 'theme-status' + (kind ? ' ' + kind : ''); }
+
+  function render() {
+    var box = $t('theme-list'); box.innerHTML = '';
+    THEMES.forEach(function (t) {
+      var item = document.createElement('div');
+      item.className = 'theme-item' + (t.id === saved ? ' active' : '');
+      var sw = t.swatch.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
+      item.innerHTML = '<div class="row"><div class="swatch">' + sw + '</div><div><div class="name"></div><div class="desc"></div></div>' +
+        (t.id === saved ? '<div class="tag">ใช้งานอยู่</div>' : '') + '</div>' +
+        '<div class="acts"><button type="button" class="pv">ดูตัวอย่าง</button><button type="button" class="go">เปิดใช้ธีมนี้</button></div>';
+      item.querySelector('.name').textContent = t.name;
+      item.querySelector('.desc').textContent = t.desc;
+      item.querySelector('.pv').onclick = function () { apply(t.id); setStatus('กำลังดูตัวอย่างเฉพาะเครื่องนี้ ยังไม่ได้เปลี่ยนให้ทุกคน', ''); };
+      var go = item.querySelector('.go');
+      go.disabled = (t.id === saved) || busy;
+      go.onclick = function () { activate(t.id); };
+      box.appendChild(item);
+    });
+  }
+
+  async function activate(id) {
+    if (!isAdm) { setStatus('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่เปลี่ยนธีมได้', 'err'); return; }
+    busy = true; render(); setStatus('กำลังบันทึก...', '');
+    try {
+      var s = await db.auth.getSession();
+      var email = s.data.session ? s.data.session.user.email : null;
+      var r = await db.from('app_settings').upsert({ key: KEY, value: { id: id }, updated_by: email, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+      if (r.error) throw r.error;
+      saved = id; cache(id); apply(id);
+      setStatus('เปิดใช้ธีม "' + find(id).name + '" ให้ทุกคนแล้ว', 'ok');
+    } catch (e) {
+      var m = String((e && e.message) || e);
+      if (/row-level security|permission denied|violates/i.test(m)) m = 'ไม่มีสิทธิ์: เฉพาะ Admin เท่านั้นที่เปลี่ยนธีมได้';
+      else if (/app_settings|relation|schema cache/i.test(m)) m = 'ยังไม่ได้สร้างตาราง app_settings ให้รัน theme-migration.sql ใน Supabase ก่อน';
+      setStatus(m, 'err');
+      apply(saved);
+    } finally { busy = false; render(); }
+  }
+
+  function open() {
+    if (!isAdm) return;
+    setStatus('', ''); render(); $t('theme-dialog').classList.add('open');
+  }
+  function close() {
+    $t('theme-dialog').classList.remove('open');
+    apply(saved); // ยกเลิกตัวอย่างที่ยังไม่ได้เปิดใช้
+  }
+
+  function init() {
+    var c = cached(); if (find(c)) { saved = c; apply(c); } else { apply('default'); }
+    $t('btn-theme').onclick = open;
+    $t('theme-close').onclick = close;
+    $t('theme-dialog').addEventListener('click', function (e) { if (e.target === this) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $t('theme-dialog').classList.contains('open')) close(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) fetchActive(); });
+    fetchActive();
+  }
+
+  return { init: init, refreshRole: refreshRole, recheckFromBadge: recheckFromBadge, isAdmin: function () { return isAdm; } };
+})();
 
 // ---------- โหลดไฟล์หน้าจอ (ไฟล์ .html เดิมจาก Apps Script) ----------
 async function inject(name, target) {
@@ -189,56 +451,8 @@ async function loadApp() {
   }
   document.getElementById('app-root').style.display = '';
   bootstrapApp();
+  setTimeout(ThemeMgr.recheckFromBadge, 800);
 }
-
-// ---------- ธีมการแสดงผล ----------
-function gid_(id) { return document.getElementById(id); }
-var THEMES = [
-  ['original', 'Original', 'โทนน้ำตาลแบบเดิม', ['#6f4e37', '#efe6dd', '#43a047']],
-  ['simple', 'Simple', 'เรียบ อ่านง่าย ไอคอนเส้นแยกสีตามกลุ่ม', ['#2b211c', '#1d6b63', '#f6d9a0']],
-  ['fresh', 'Fresh', 'น่ารัก สดใส ไอคอนใหญ่เด่น', ['#ff5c93', '#ffd666', '#4fd8a6']]
-];
-var ENABLED_THEMES = ['original', 'simple', 'fresh'];
-window.applyEnabledThemes = function (csv) {
-  var known = THEMES.map(function (t) { return t[0]; });
-  var list = String(csv || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return known.indexOf(x) !== -1; });
-  ENABLED_THEMES = list.length ? list : known;
-  var cur = document.documentElement.getAttribute('data-style') || 'original';
-  if (ENABLED_THEMES.indexOf(cur) === -1) setTheme(ENABLED_THEMES[0]); else renderThemeMenu();
-  var pk = document.querySelector('.theme-picker');
-  if (pk) pk.style.display = ENABLED_THEMES.length > 1 ? '' : 'none';
-};
-function getTheme() {
-  try { var t = localStorage.getItem('coffee_theme'); if (THEMES.some(function (x) { return x[0] === t; })) return t; } catch (e) {}
-  return 'original';
-}
-function setTheme(t) {
-  document.documentElement.setAttribute('data-style', t);
-  try { localStorage.setItem('coffee_theme', t); } catch (e) {}
-  renderThemeMenu();
-}
-function renderThemeMenu() {
-  var cur = document.documentElement.getAttribute('data-style') || 'original';
-  gid_('theme-menu').innerHTML = THEMES.filter(function (t) { return ENABLED_THEMES.indexOf(t[0]) !== -1; }).map(function (t) {
-    return '<button type="button" class="theme-opt" role="menuitemradio" aria-checked="' + (t[0] === cur) + '" data-theme="' + t[0] + '">' +
-      '<span class="sw">' + t[3].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>' +
-      '<span><b>' + t[1] + '</b><small>' + t[2] + '</small></span>' + (t[0] === cur ? '<span class="ck">✓</span>' : '') + '</button>';
-  }).join('');
-}
-function closeThemeMenu() { gid_('theme-menu').hidden = true; gid_('theme-btn').setAttribute('aria-expanded', 'false'); }
-gid_('theme-btn').onclick = function (e) {
-  e.stopPropagation();
-  var open = gid_('theme-menu').hidden;
-  gid_('theme-menu').hidden = !open; gid_('theme-btn').setAttribute('aria-expanded', String(open));
-};
-gid_('theme-menu').onclick = function (e) {
-  var b = e.target.closest('.theme-opt'); if (!b) return;
-  setTheme(b.getAttribute('data-theme')); closeThemeMenu();
-};
-document.addEventListener('click', function (e) { if (!e.target.closest('.theme-picker')) closeThemeMenu(); });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeThemeMenu(); });
-document.documentElement.setAttribute('data-style', getTheme());
-renderThemeMenu();
 
 // ---------- สมัคร / ล็อกอิน ----------
 var $ = function (id) { return document.getElementById(id); };
@@ -249,23 +463,18 @@ function showScreen(name) {
 }
 function thaiError(m) {
   m = String(m || '');
-  if (/invalid login credentials/i.test(m)) return 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ลืมรหัสผ่านให้ติดต่อแอดมิน)';
-  if (/already registered|already been registered/i.test(m)) return 'ชื่อผู้ใช้นี้มีคนใช้แล้ว กรุณาใช้ชื่ออื่น หรือเข้าสู่ระบบแทน';
+  if (/invalid login credentials/i.test(m)) return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง (ลืมรหัสผ่านให้ติดต่อแอดมิน)';
+  if (/already registered|already been registered/i.test(m)) return 'อีเมลนี้สมัครไว้แล้ว ให้เข้าสู่ระบบแทน';
   if (/password should be at least/i.test(m)) return 'รหัสผ่านสั้นเกินไป (อย่างน้อย 6 ตัวอักษร)';
   if (/rate limit/i.test(m)) return 'ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่';
   return m;
-}
-function loginEmail(username) {
-  var bytes = new TextEncoder().encode(username.trim().toLowerCase());
-  var hex = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-  return 'u' + hex + '@users.coffeestock.app';
 }
 function setMode(m) {
   mode = m;
   var signup = m === 'signup';
   $('tab-login').classList.toggle('active', !signup);
   $('tab-signup').classList.toggle('active', signup);
-  $('email-row').classList.toggle('hidden', !signup);
+  $('name-row').classList.toggle('hidden', !signup);
   $('auth-submit').textContent = signup ? 'สมัครใช้งาน' : 'เข้าสู่ระบบ';
   $('auth-sub').textContent = signup ? 'สมัครแล้วรอผู้ดูแลระบบอนุมัติสิทธิ์' : 'เข้าสู่ระบบเพื่อใช้งาน';
   $('auth-hint').classList.toggle('hidden', signup);
@@ -281,23 +490,19 @@ $('pw-toggle').onclick = function () {
 
 $('auth-form').onsubmit = async function (e) {
   e.preventDefault();
-  var username = $('username').value.trim();
-  var contact = $('email').value.trim().toLowerCase();
-  var email = loginEmail(username);
+  var email = $('email').value.trim().toLowerCase();
   var password = $('password').value;
   var btn = $('auth-submit');
   btn.disabled = true; $('auth-err').textContent = '';
   try {
     if (mode === 'signup') {
-      if (!username) throw new Error('กรุณากรอกชื่อผู้ใช้');
-      if (username.length > 40) throw new Error('ชื่อผู้ใช้ยาวเกินไป (ไม่เกิน 40 ตัวอักษร)');
-      if (contact && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) throw new Error('รูปแบบอีเมลไม่ถูกต้อง (ไม่กรอกก็ได้)');
+      var name = $('name').value.trim();
+      if (!name) throw new Error('กรุณากรอกชื่อที่แสดง');
       if (password.length < 6) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร');
-      var r = await db.auth.signUp({ email: email, password: password, options: { data: { username: username, contact_email: contact } } });
+      var r = await db.auth.signUp({ email: email, password: password, options: { data: { display_name: name } } });
       if (r.error) throw r.error;
       if (!r.data.session) throw new Error('ระบบยังเปิดการยืนยันอีเมลอยู่ ให้ปิด "Confirm email" ใน Supabase ก่อน');
     } else {
-      if (!username) throw new Error('กรุณากรอกชื่อผู้ใช้');
       var r2 = await db.auth.signInWithPassword({ email: email, password: password });
       if (r2.error) throw r2.error;
     }
@@ -322,16 +527,17 @@ async function boot() {
   var r = await db.from('users').select('email,active').eq('email', email).maybeSingle();
   if (r.error || !r.data) {
     $('pending-title').textContent = 'ไม่พบข้อมูลผู้ใช้';
-    $('pending-msg').textContent = 'บัญชีนี้ยังไม่มีสิทธิ์ในระบบ กรุณาติดต่อผู้ดูแลระบบ' + (r.error ? '\n(' + r.error.message + ')' : '');
+    $('pending-msg').textContent = 'บัญชี ' + email + ' ยังไม่มีสิทธิ์ในระบบ กรุณาติดต่อผู้ดูแลระบบ' + (r.error ? '\n(' + r.error.message + ')' : '');
     return showScreen('pending');
   }
   if (!r.data.active) {
     $('pending-title').textContent = 'รอผู้ดูแลระบบอนุมัติ';
-    $('pending-msg').textContent = 'บัญชีนี้ยังไม่ได้รับอนุมัติ หรือถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ';
+    $('pending-msg').textContent = 'บัญชี ' + email + ' ยังไม่ได้รับอนุมัติ หรือถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ';
     return showScreen('pending');
   }
   $('screen-loading').classList.remove('hidden');
   ['auth', 'pending'].forEach(function (n) { $('screen-' + n).classList.add('hidden'); });
+  await ThemeMgr.refreshRole(email);
   await loadApp();
   $('screen-loading').classList.add('hidden');
 }
@@ -339,8 +545,8 @@ async function boot() {
 // โหลดสไตล์เดิมก่อน แล้วค่อยเริ่มระบบ
 (async function start() {
   setMode('login');
+  ThemeMgr.init();
   try { await inject('Styles', document.head); } catch (e) { console.warn('โหลด Styles ไม่สำเร็จ', e); }
-  try { await inject('Themes', document.head); } catch (e) { console.warn('โหลด Themes ไม่สำเร็จ', e); }
   await boot();
 })();
 </script>
