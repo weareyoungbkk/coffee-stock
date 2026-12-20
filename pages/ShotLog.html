@@ -1,0 +1,423 @@
+<section class="page-section" id="page-shotLog">
+  <style>
+    /* ใช้เฉพาะตัวแปรสีกลางของแอป (--color-*) เพื่อให้เปลี่ยนตามธีม Original / Simple / Fresh / Christmas */
+    #page-shotLog .sl-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; margin-bottom: 12px;
+      background: #f3ede6; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card));
+      border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+    #page-shotLog .sl-tab { border: 0; background: transparent; color: var(--color-text-muted); font-weight: 600; font-size: 14px; padding: 10px 4px; border-radius: calc(var(--radius-sm) - 2px); cursor: pointer; }
+    #page-shotLog .sl-tab.on { background: var(--color-card); color: var(--color-text); font-weight: 700; box-shadow: var(--shadow); }
+    #page-shotLog .sl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    #page-shotLog .sl-head b { font-size: 15px; }
+    #page-shotLog .sl-head span { font-size: 13px; color: var(--color-text-muted); }
+    #page-shotLog .sl-rounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    #page-shotLog .sl-round { text-align: left; display: grid; gap: 2px; padding: 10px; cursor: pointer; color: var(--color-text);
+      background: var(--color-card); border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); }
+    #page-shotLog .sl-round .t { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #page-shotLog .sl-round .s { font-size: 12.5px; color: var(--color-text-muted); }
+    #page-shotLog .sl-round.done .s { color: var(--color-good); font-weight: 700; }
+    #page-shotLog .sl-round.late .s { color: var(--color-danger); font-weight: 700; }
+    #page-shotLog .sl-round.sel { border-color: var(--color-primary); background: #f3ede6; background: color-mix(in srgb, var(--color-primary) 10%, var(--color-card)); }
+    #page-shotLog .sl-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    #page-shotLog .sl-chip { border: 1.5px solid var(--color-border); background: var(--color-card); color: var(--color-text); border-radius: 999px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+    #page-shotLog .sl-chip.on { background: var(--color-primary); border-color: var(--color-primary); color: #fff; font-weight: 700; }
+    #page-shotLog .sl-target { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 12px; margin-bottom: 6px; border-radius: var(--radius-sm);
+      background: #f3ede6; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card)); }
+    #page-shotLog .sl-target label { display: block; font-size: 12px; color: var(--color-text-muted); margin-bottom: 4px; }
+    #page-shotLog .sl-target input { text-align: center; font-weight: 700; padding: 8px 4px; }
+    #page-shotLog .sl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    #page-shotLog .sl-grid .form-group { margin-bottom: 0; min-width: 0; }
+    #page-shotLog .sl-step { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; overflow: hidden; border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-card); }
+    #page-shotLog .sl-step:focus-within { border-color: var(--color-primary); }
+    #page-shotLog .sl-step button { border: 0; min-height: 46px; font-size: 20px; line-height: 1; cursor: pointer; color: var(--color-primary-dark);
+      background: #f3ede6; background: color-mix(in srgb, var(--color-primary) 10%, var(--color-card)); }
+    #page-shotLog .sl-step input { width: 100%; min-width: 0; border: 0; outline: none; text-align: center; font-size: 18px; font-weight: 700; background: var(--color-card); color: var(--color-text); -moz-appearance: textfield; }
+    #page-shotLog .sl-step input::-webkit-outer-spin-button, #page-shotLog .sl-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    #page-shotLog .sl-hint { margin: 12px 0; padding: 8px 12px; font-size: 13.5px; border-radius: var(--radius-sm); color: var(--color-text-muted);
+      background: #f3ede6; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card)); }
+    #page-shotLog .sl-hint.ok { color: var(--color-good); background: #e5f2e6; background: color-mix(in srgb, var(--color-good) 14%, var(--color-card)); }
+    #page-shotLog .sl-hint.warn { color: var(--color-danger); background: #fdecea; background: color-mix(in srgb, var(--color-danger) 10%, var(--color-card)); }
+    #page-shotLog .btn.sl-perfect.sl-on { background: var(--color-good); border-color: var(--color-good); color: #fff; }
+    #page-shotLog .sl-actions { display: grid; gap: 10px; margin-top: 4px; }
+    #page-shotLog table.data-table { min-width: 500px; }
+    #page-shotLog table.data-table th, #page-shotLog table.data-table td { text-align: center; padding: 8px 4px; }
+    #page-shotLog table.data-table th:first-child, #page-shotLog table.data-table td:first-child { text-align: left; font-weight: 700; position: sticky; left: 0; z-index: 1; background: var(--color-card); box-shadow: 1px 0 0 var(--color-border); }
+    #page-shotLog table.data-table td b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+    #page-shotLog table.data-table td small, #page-shotLog table.data-table th small { display: block; font-size: 11.5px; font-weight: 400; color: var(--color-text-muted); }
+    #page-shotLog table.data-table th b { display: block; font-size: 15px; }
+    #page-shotLog table.data-table .sl-today { background: #f3ede6; background: color-mix(in srgb, var(--color-primary) 10%, var(--color-card)); }
+    #page-shotLog .sl-chart { width: 100%; height: auto; display: block; margin-top: 6px; }
+    #page-shotLog .sl-chart .g { stroke: var(--color-border); stroke-width: 1; }
+    #page-shotLog .sl-chart .ln { stroke: var(--color-primary); stroke-width: 2.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    #page-shotLog .sl-chart .dot { fill: var(--color-primary); stroke: var(--color-card); stroke-width: 2; }
+    #page-shotLog .sl-chart text { fill: var(--color-text-muted); font-size: 11px; }
+    #page-shotLog .sl-chart text.v { fill: var(--color-text); font-weight: 700; font-size: 12px; }
+    #page-shotLog .sl-bean { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-border); }
+    #page-shotLog .sl-bean:last-child { border-bottom: 0; }
+    #page-shotLog .sl-bean .nm { font-weight: 700; overflow-wrap: anywhere; }
+    #page-shotLog .sl-bean .sub { font-size: 12.5px; color: var(--color-text-muted); }
+    #page-shotLog .sl-bean .sc { grid-row: span 2; text-align: right; }
+    #page-shotLog .sl-bean .sc b { display: block; font-size: 24px; line-height: 1.1; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+    #page-shotLog .sl-bean .sc small { font-size: 11.5px; color: var(--color-text-muted); }
+    #page-shotLog .sl-bean .btn { grid-column: 1 / -1; margin-top: 8px; }
+    #page-shotLog .sl-attempts { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+    #page-shotLog .sl-attempts li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; font-size: 14px; border-radius: var(--radius-sm);
+      background: #f3ede6; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card)); }
+    #page-shotLog .sl-attempts li.best { color: var(--color-good); font-weight: 700; }
+    #page-shotLog .sl-set { padding: 14px 0; border-bottom: 1px solid var(--color-border); }
+    #page-shotLog .sl-set:last-child { border-bottom: 0; }
+    #page-shotLog .sl-set label.sw { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 10px; }
+    #page-shotLog .sl-set input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color-primary); }
+    #page-shotLog .sl-grid4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    #page-shotLog .sl-grid4 label { display: block; font-size: 12px; color: var(--color-text-muted); margin-bottom: 4px; }
+    #page-shotLog .sl-grid4 input { text-align: center; font-weight: 700; padding: 8px 4px; }
+    @media (min-width: 560px) { #page-shotLog .sl-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  </style>
+
+  <div class="section-header"><h2>☕ ตั้งช็อต</h2><span class="form-hint" id="sl-date"></span></div>
+  <div class="card" id="sl-today" style="display:none;"></div>
+  <div class="sl-tabs" id="sl-tabs" role="tablist" aria-label="โหมดตั้งช็อต"></div>
+  <div id="sl-view"><div class="loading-overlay"><span class="spinner"></span> กำลังโหลด...</div></div>
+</section>
+
+<script>
+(function () {
+  var ROUNDS = ['08:00', '10:00', '14:00'];
+  var MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  var S = { data: null, tab: 'daily', bean: null, round: null, form: null, hbean: null, spBean: null, spForm: null, lastBy: '' };
+
+  function el(id) { return document.getElementById(id); }
+  function fmt(n) { return (n === null || n === undefined || n === '' || isNaN(n)) ? '–' : String(Math.round(Number(n) * 10) / 10); }
+  function val(n) { return (n === null || n === undefined || n === '' || isNaN(n)) ? '' : String(Math.round(Number(n) * 10) / 10); }
+  function numOrNull(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isNaN(n) ? null : n; }
+  function esc(s) { return escapeHtml_(s === null || s === undefined ? '' : s); }
+  function isLead() { return S.data && (S.data.role === 'HEAD_BAR' || S.data.role === 'ADMIN'); }
+  function nowMin() {
+    var h = 0, m = 0;
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false })
+      .formatToParts(new Date()).forEach(function (p) { if (p.type === 'hour') h = Number(p.value) % 24; if (p.type === 'minute') m = Number(p.value); });
+    return h * 60 + m;
+  }
+  function startMin(i) { var p = ROUNDS[i].split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+  function addDays(iso, n) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10); }
+  function dayLabel(iso) { var p = iso.split('-'); return '<b>' + Number(p[2]) + '</b><small>' + MONTHS[Number(p[1]) - 1] + '</small>'; }
+
+  function routine() { return S.data.beans.filter(function (b) { return b.isRoutine; }); }
+  function special() { return S.data.beans.filter(function (b) { return !b.isRoutine; }); }
+  function beanById(id) { return S.data.beans.filter(function (b) { return b.beanId === id; })[0]; }
+  function findLog(date, round, bean) {
+    var r = S.data.logs.filter(function (l) { return l.date === date && l.round === round && l.beanId === bean; });
+    return r.length ? r[r.length - 1] : null;
+  }
+  function lastLogOf(bean) {
+    var r = S.data.logs.filter(function (l) { return l.beanId === bean && l.round !== 'NEW_BAG'; });
+    return r.length ? r[r.length - 1] : null;
+  }
+  function roundDone(i) { var rb = routine(); return rb.length > 0 && rb.every(function (b) { return !!findLog(S.data.today, ROUNDS[i], b.beanId); }); }
+  function roundStates() {
+    var out = [], next = false;
+    for (var i = 0; i < 3; i++) {
+      if (roundDone(i)) out.push('done');
+      else if (nowMin() >= startMin(i)) out.push('late');
+      else if (!next) { out.push('next'); next = true; }
+      else out.push('later');
+    }
+    return out;
+  }
+  var STATE_LABEL = { done: '✓ ทำแล้ว', late: 'เลยเวลา', next: 'ถัดไป', later: 'รอ' };
+
+  // ---------- โหลด / เลือกค่าเริ่มต้น ----------
+  function init() {
+    if (!S.data) el('sl-view').innerHTML = '<div class="loading-overlay"><span class="spinner"></span> กำลังโหลด...</div>';
+    return reload();
+  }
+  function reload() {
+    return callServer('getShotData', {}).then(function (d) {
+      S.data = d;
+      var rb = routine();
+      if (!S.bean || !rb.some(function (b) { return b.beanId === S.bean; })) S.bean = rb.length ? rb[0].beanId : null;
+      if (!S.hbean || !rb.some(function (b) { return b.beanId === S.hbean; })) S.hbean = S.bean;
+      if (S.round === null) S.round = pickRound();
+      if (!S.lastBy) S.lastBy = d.userName || '';
+      if (!isLead() && S.tab === 'settings') S.tab = 'daily';
+      initForm();
+      render();
+    }).catch(function (err) {
+      el('sl-view').innerHTML = '<div class="error-banner">โหลดข้อมูลไม่สำเร็จ: ' + esc(extractErrorMessage_(err)) + '</div>';
+    });
+  }
+  function pickRound() {
+    var s = roundStates(), i;
+    for (i = 0; i < 3; i++) if (s[i] === 'late') return i;
+    for (i = 0; i < 3; i++) if (s[i] === 'next') return i;
+    return 0;
+  }
+  function initForm() {
+    if (!S.bean) { S.form = null; return; }
+    var b = beanById(S.bean), ex = findLog(S.data.today, ROUNDS[S.round], S.bean), last = lastLogOf(S.bean);
+    if (ex) {
+      S.form = { setValue: ex.setValue, timeSec: ex.timeSec, grams: ex.grams, tamp: ex.tamp, perfect: ex.perfect, note: ex.note || '',
+        recorder: ex.recorder || S.lastBy, tDose: ex.targetDose, tYield: ex.targetYield, tTime: ex.targetTime, editing: true };
+    } else {
+      S.form = { setValue: last ? last.setValue : '', timeSec: b.targetTime, grams: b.targetDose, tamp: last ? last.tamp : '', perfect: false, note: '',
+        recorder: S.lastBy, tDose: b.targetDose, tYield: b.targetYield, tTime: b.targetTime, editing: false };
+    }
+  }
+  function initSpForm(beanId) {
+    var b = beanById(beanId);
+    var att = attemptsOf(beanId), la = att.length ? att[att.length - 1] : null;
+    S.spBean = beanId;
+    S.spForm = { setValue: la ? la.setValue : b.lastScale, timeSec: la ? la.timeSec : b.targetTime, grams: la ? la.grams : b.targetDose,
+      yieldGram: la ? la.yieldGram : b.targetYield, note: '', recorder: S.lastBy };
+  }
+  function attemptsOf(beanId) {
+    return S.data.logs.filter(function (l) { return l.round === 'NEW_BAG' && l.date === S.data.today && l.beanId === beanId; });
+  }
+
+  // ---------- วาดหน้า ----------
+  function stepper(scope, f, label, v, step) {
+    var id = 'sl-' + scope + '-' + f;
+    return '<div class="form-group"><label class="form-label" for="' + id + '">' + label + '</label><div class="sl-step">' +
+      '<button type="button" data-a="step" data-s="' + scope + '" data-f="' + f + '" data-d="' + (-step) + '" aria-label="ลด">−</button>' +
+      '<input id="' + id + '" type="number" inputmode="decimal" step="' + step + '" min="0" data-s="' + scope + '" data-f="' + f + '" value="' + val(v) + '">' +
+      '<button type="button" data-a="step" data-s="' + scope + '" data-f="' + f + '" data-d="' + step + '" aria-label="เพิ่ม">+</button></div></div>';
+  }
+  function tInput(f, label, v) {
+    return '<div><label for="sl-d-' + f + '">' + label + '</label><input class="form-control" id="sl-d-' + f + '" type="number" inputmode="decimal" step="0.5" min="0" data-s="d" data-f="' + f + '" value="' + val(v) + '"></div>';
+  }
+
+  function render() {
+    el('sl-date').textContent = fmtDateThai(String(S.data.today).slice(0, 10));
+    renderToday();
+    var tabs = [['daily', 'ประจำวัน'], ['special', 'เปิดถุงใหม่'], ['history', 'ย้อนหลัง']];
+    if (isLead()) tabs.push(['settings', 'ตั้งค่า']);
+    el('sl-tabs').innerHTML = tabs.map(function (t) {
+      return '<button class="sl-tab' + (S.tab === t[0] ? ' on' : '') + '" role="tab" aria-selected="' + (S.tab === t[0]) + '" data-a="tab" data-tab="' + t[0] + '">' + t[1] + '</button>';
+    }).join('');
+    el('sl-view').innerHTML = S.tab === 'daily' ? viewDaily() : S.tab === 'special' ? viewSpecial() : S.tab === 'history' ? viewHistory() : viewSettings();
+    var tw = document.querySelector('#sl-view .table-wrap');
+    if (tw) tw.scrollLeft = tw.scrollWidth;   // เลื่อนไปวันล่าสุด (วันนี้) ให้เห็นก่อนบนมือถือ
+  }
+
+  function renderToday() {
+    var box = el('sl-today');
+    if (!routine().length) { box.style.display = 'none'; return; }
+    var s = roundStates(), done = s.filter(function (x) { return x === 'done'; }).length;
+    var h = '<div class="sl-head"><b>วันนี้ตั้งช็อตแล้ว ' + done + '/3 รอบ</b><span>เมล็ดประจำ ' + routine().length + ' ชนิด</span></div><div class="sl-rounds">';
+    for (var i = 0; i < 3; i++) {
+      h += '<button class="sl-round ' + s[i] + (S.tab === 'daily' && S.round === i ? ' sel' : '') + '" data-a="round" data-round="' + i + '"><span class="t">' + ROUNDS[i] + '</span><span class="s">' + STATE_LABEL[s[i]] + '</span></button>';
+    }
+    box.innerHTML = h + '</div>';
+    box.style.display = '';
+  }
+
+  function hintFor(f) {
+    var t = numOrNull(f.timeSec), tt = numOrNull(f.tTime);
+    if (t === null) return { cls: '', msg: 'กรอกเวลาสกัดเพื่อเทียบกับเป้า' };
+    if (tt === null) return { cls: '', msg: 'ยังไม่ได้ตั้งเวลาเป้าของเมล็ดนี้' };
+    var diff = Math.round((t - tt) * 10) / 10;
+    if (Math.abs(diff) <= 2) return { cls: 'ok', msg: 'เวลาสกัด ' + fmt(t) + ' วินาที อยู่ในเป้า (เป้า ' + fmt(tt) + ' ±2)' };
+    if (diff > 0) return { cls: 'warn', msg: 'ช้ากว่าเป้า ' + fmt(Math.abs(diff)) + ' วินาที ลองบดให้หยาบขึ้น' };
+    return { cls: 'warn', msg: 'เร็วกว่าเป้า ' + fmt(Math.abs(diff)) + ' วินาที ลองบดให้ละเอียดขึ้น' };
+  }
+  function updateHint() {
+    var h = el('sl-hint'); if (!h || !S.form) return;
+    var x = hintFor(S.form); h.className = 'sl-hint ' + x.cls; h.textContent = x.msg;
+  }
+
+  function viewDaily() {
+    var rb = routine();
+    if (!rb.length) {
+      return '<div class="card"><div class="empty-state"><div class="icon">☕</div>ยังไม่มีเมล็ดประจำ<br>' +
+        (isLead() ? 'เลือกเมล็ดที่ขายดีได้ที่แท็บ "ตั้งค่า"' : 'ให้หัวหน้าบาร์หรือแอดมินเลือกเมล็ดประจำก่อน') + '</div></div>';
+    }
+    var f = S.form, x = hintFor(f);
+    var chips = rb.map(function (b) {
+      var d = findLog(S.data.today, ROUNDS[S.round], b.beanId) ? ' ✓' : '';
+      return '<button class="sl-chip' + (b.beanId === S.bean ? ' on' : '') + '" data-a="bean" data-bean="' + esc(b.beanId) + '">' + esc(b.beanName) + d + '</button>';
+    }).join('');
+    return '<div class="card"><div class="card-title">ตั้งช็อตรอบ ' + ROUNDS[S.round] + '</div>' +
+      '<div class="sl-chips" role="group" aria-label="เลือกเมล็ด">' + chips + '</div>' +
+      '<div class="sl-target">' + tInput('tDose', 'Dose เป้า (g)', f.tDose) + tInput('tYield', 'Yield เป้า (g)', f.tYield) + tInput('tTime', 'เวลาเป้า (วิ)', f.tTime) + '</div>' +
+      '<div class="form-hint">' + (isLead() ? 'แก้เป้าตรงนี้จะอัปเดตสูตรของเมล็ดนี้ด้วย' : 'แก้เป้าได้เฉพาะรอบนี้ (หัวหน้าบาร์/แอดมินแก้สูตรถาวรได้)') + '</div>' +
+      '<div class="sl-grid">' + stepper('d', 'setValue', 'เบอร์บด (Set)', f.setValue, 0.1) + stepper('d', 'timeSec', 'เวลาสกัดจริง (วิ)', f.timeSec, 1) +
+      stepper('d', 'grams', 'Grams (ชั่งจริง)', f.grams, 0.1) + stepper('d', 'tamp', 'แรงแทมป์ (Tamp)', f.tamp, 1) + '</div>' +
+      '<div id="sl-hint" class="sl-hint ' + x.cls + '" role="status">' + x.msg + '</div>' +
+      '<div class="form-group"><label class="form-label" for="sl-d-recorder">ผู้บันทึก</label><input class="form-control" id="sl-d-recorder" type="text" maxlength="40" data-s="d" data-f="recorder" placeholder="ชื่อคนตั้งช็อต" value="' + esc(f.recorder) + '"></div>' +
+      '<div class="form-group"><label class="form-label" for="sl-d-note">หมายเหตุ (ไม่บังคับ)</label><input class="form-control" id="sl-d-note" type="text" maxlength="300" data-s="d" data-f="note" placeholder="เช่น อากาศชื้น ช็อตไหล" value="' + esc(f.note) + '"></div>' +
+      '<div class="sl-actions"><button type="button" class="btn btn-outline sl-perfect' + (f.perfect ? ' sl-on' : '') + '" data-a="perfect" aria-pressed="' + f.perfect + '">' + (f.perfect ? '✓ Perfect Shot' : 'ทำเครื่องหมาย Perfect Shot') + '</button>' +
+      '<button type="button" class="btn btn-primary" id="sl-save" data-a="save">' + (f.editing ? 'อัปเดตผลรอบ ' : 'บันทึกรอบ ') + ROUNDS[S.round] + '</button></div></div>';
+  }
+
+  function viewSpecial() {
+    if (S.spBean) return viewSession();
+    var list = special();
+    if (!list.length) return '<div class="card"><div class="empty-state"><div class="icon">🫘</div>ไม่มีเมล็ด Specialty<br>เมล็ดที่ไม่ได้ตั้งเป็นเมล็ดประจำจะขึ้นที่นี่</div></div>';
+    return '<div class="card"><div class="card-title">เมล็ด Specialty</div><div class="form-hint" style="margin:-6px 0 6px;">ตั้งช็อตตอนเปิดถุงใหม่ เริ่มจากเบอร์ที่ใช้ได้ล่าสุด</div>' + list.map(function (b) {
+      return '<div class="sl-bean"><div class="nm">' + esc(b.beanName) + '</div>' +
+        '<div class="sc"><b>' + fmt(b.lastScale) + '</b><small>' + (b.lastScale === null ? 'ยังไม่เคยตั้ง' : 'เบอร์ล่าสุด') + '</small></div>' +
+        '<div class="sub">' + esc(b.roastLevel || 'เบอร์ EK43T') + '</div>' +
+        '<button class="btn btn-outline" data-a="sp-open" data-bean="' + esc(b.beanId) + '">เปิดถุงใหม่ ตั้งช็อต</button></div>';
+    }).join('') + '</div>';
+  }
+  function viewSession() {
+    var b = beanById(S.spBean), f = S.spForm, att = attemptsOf(S.spBean);
+    var items = att.map(function (a, i) {
+      return '<li class="' + (a.perfect ? 'best' : '') + '"><span>ครั้งที่ ' + (i + 1) + ' · เบอร์ ' + fmt(a.setValue) + (a.perfect ? ' ✓' : '') + '</span><span>' +
+        fmt(a.grams) + ' → ' + fmt(a.yieldGram) + ' g · ' + fmt(a.timeSec) + ' วิ</span></li>';
+    }).join('');
+    return '<div class="card"><div class="card-title">' + esc(b.beanName) + '</div>' +
+      '<div class="form-hint" style="margin:-6px 0 6px;">' + (b.lastScale === null ? 'ยังไม่มีเบอร์เดิม ลองจากค่ากลางแล้วปรับ' : 'เริ่มจากเบอร์ล่าสุด ' + fmt(b.lastScale)) + '</div>' +
+      '<div class="sl-grid">' + stepper('s', 'setValue', 'เบอร์ EK43T (Scale)', f.setValue, 0.1) + stepper('s', 'timeSec', 'เวลาสกัด (วิ)', f.timeSec, 1) +
+      stepper('s', 'grams', 'Dose (g)', f.grams, 0.5) + stepper('s', 'yieldGram', 'Yield (g)', f.yieldGram, 0.5) + '</div>' +
+      '<div class="form-group" style="margin-top:12px;"><label class="form-label" for="sl-s-recorder">ผู้บันทึก</label><input class="form-control" id="sl-s-recorder" type="text" maxlength="40" data-s="s" data-f="recorder" value="' + esc(f.recorder) + '"></div>' +
+      '<div class="form-group"><label class="form-label" for="sl-s-note">หมายเหตุ (ไม่บังคับ)</label><input class="form-control" id="sl-s-note" type="text" maxlength="300" data-s="s" data-f="note" value="' + esc(f.note) + '"></div>' +
+      (items ? '<div class="form-label">ช็อตที่ลองแล้ววันนี้</div><ul class="sl-attempts">' + items + '</ul>' : '<div class="form-hint" style="margin-bottom:12px;">ยังไม่ได้ลองช็อตในถุงนี้</div>') +
+      '<div class="sl-actions"><button type="button" class="btn btn-outline" data-a="sp-add">บันทึกช็อตนี้ แล้วลองใหม่</button>' +
+      '<button type="button" class="btn btn-primary" data-a="sp-perfect">✓ เบอร์นี้ใช่ (Perfect) บันทึกกลับ Bean Master</button>' +
+      '<button type="button" class="btn btn-secondary" data-a="sp-close">กลับ</button></div></div>';
+  }
+
+  function viewHistory() {
+    var rb = routine();
+    if (!rb.length) return '<div class="card"><div class="empty-state"><div class="icon">📈</div>ยังไม่มีเมล็ดประจำให้ดูย้อนหลัง</div></div>';
+    var b = beanById(S.hbean) || rb[0];
+    var days = [];
+    for (var i = 6; i >= 0; i--) days.push(addDays(S.data.today, -i));
+    var chips = rb.map(function (x) { return '<button class="sl-chip' + (x.beanId === b.beanId ? ' on' : '') + '" data-a="hbean" data-bean="' + esc(x.beanId) + '">' + esc(x.beanName) + '</button>'; }).join('');
+    var head = '<tr><th></th>' + days.map(function (d) { return '<th class="' + (d === S.data.today ? 'sl-today' : '') + '">' + dayLabel(d) + '</th>'; }).join('') + '</tr>';
+    var rows = ROUNDS.map(function (rt) {
+      return '<tr><td>' + rt + '</td>' + days.map(function (d) {
+        var l = findLog(d, rt, b.beanId), c = d === S.data.today ? ' class="sl-today"' : '';
+        if (!l) return '<td' + c + '>–</td>';
+        return '<td' + c + '><b>' + fmt(l.setValue) + '</b><small>' + fmt(l.timeSec) + ' วิ</small><small>' + esc(l.recorder || '') + (l.perfect ? ' ✓' : '') + '</small></td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<div class="card"><div class="card-title">ย้อนหลัง 7 วัน</div><div class="form-hint" style="margin:-6px 0 10px;">แต่ละช่อง: เบอร์บด · เวลาสกัด · คนตั้ง (✓ = Perfect)</div>' +
+      '<div class="sl-chips" role="group" aria-label="เลือกเมล็ด">' + chips + '</div>' +
+      '<div class="table-wrap"><table class="data-table"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' + chart(b, days) + '</div>';
+  }
+  function chart(b, days) {
+    var pts = [];
+    days.forEach(function (d, i) {
+      var v = ROUNDS.map(function (r) { var l = findLog(d, r, b.beanId); return l ? Number(l.setValue) : null; }).filter(function (x) { return x !== null; });
+      if (v.length) pts.push({ i: i, v: Math.round(v.reduce(function (a, c) { return a + c; }, 0) / v.length * 10) / 10 });
+    });
+    if (!pts.length) return '';
+    var W = 320, H = 130, L = 30, R = 14, T = 22, B = 24;
+    var min = Math.min.apply(null, pts.map(function (p) { return p.v; })), max = Math.max.apply(null, pts.map(function (p) { return p.v; }));
+    if (max - min < 0.4) { var mid = (max + min) / 2; min = mid - 0.2; max = mid + 0.2; }
+    function X(i) { return L + i * (W - L - R) / (days.length - 1); }
+    function Y(v) { return T + (max - v) * (H - T - B) / (max - min); }
+    var svg = '<svg class="sl-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="เบอร์บดเฉลี่ยต่อวันของ ' + esc(b.beanName) + '">';
+    [min, (min + max) / 2, max].forEach(function (g) {
+      svg += '<line class="g" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g).toFixed(1) + '" y2="' + Y(g).toFixed(1) + '"/><text x="' + (L - 6) + '" y="' + (Y(g) + 4).toFixed(1) + '" text-anchor="end">' + fmt(g) + '</text>';
+    });
+    days.forEach(function (d, i) { svg += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + Number(d.split('-')[2]) + '</text>'; });
+    svg += '<polyline class="ln" points="' + pts.map(function (p) { return X(p.i).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join(' ') + '"/>';
+    pts.forEach(function (p) {
+      svg += '<circle class="dot" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="4"/><text class="v" x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.v) - 9).toFixed(1) + '" text-anchor="middle">' + fmt(p.v) + '</text>';
+    });
+    return '<div class="form-hint" style="margin-top:14px;">เบอร์บดเฉลี่ยต่อวัน</div>' + svg + '</svg>';
+  }
+
+  function viewSettings() {
+    var all = S.data.beans;
+    if (!all.length) return '<div class="card"><div class="empty-state">ยังไม่มีเมล็ดที่เปิดใช้งาน</div></div>';
+    return '<div class="card"><div class="card-title">ตั้งค่าเมล็ดสำหรับตั้งช็อต</div><div class="form-hint" style="margin:-6px 0 4px;">ติ๊ก "เมล็ดประจำ" เฉพาะเมล็ดที่ขายดีและต้องตั้งช็อตทุกวัน</div>' + all.map(function (b) {
+      var id = esc(b.beanId);
+      return '<div class="sl-set" data-bean="' + id + '"><label class="sw"><input type="checkbox" data-r="routine"' + (b.isRoutine ? ' checked' : '') + '> ' + esc(b.beanName) + '</label>' +
+        '<div class="sl-grid4">' +
+        '<div><label>Dose เป้า (g)</label><input class="form-control" type="number" inputmode="decimal" step="0.5" min="0" data-r="targetDose" value="' + val(b.targetDose) + '"></div>' +
+        '<div><label>Yield เป้า (g)</label><input class="form-control" type="number" inputmode="decimal" step="0.5" min="0" data-r="targetYield" value="' + val(b.targetYield) + '"></div>' +
+        '<div><label>เวลาเป้า (วิ)</label><input class="form-control" type="number" inputmode="decimal" step="1" min="0" data-r="targetTime" value="' + val(b.targetTime) + '"></div>' +
+        '<div><label>เบอร์ EK43T ล่าสุด</label><input class="form-control" type="number" inputmode="decimal" step="0.1" min="0" data-r="lastScale" value="' + val(b.lastScale) + '"></div></div>' +
+        '<button type="button" class="btn btn-secondary btn-sm" data-a="save-bean" data-bean="' + id + '">บันทึก</button></div>';
+    }).join('') + '</div>';
+  }
+
+  // ---------- การทำงาน ----------
+  function formOf(scope) { return scope === 's' ? S.spForm : S.form; }
+
+  function saveDaily(btn) {
+    var f = S.form, setV = numOrNull(f.setValue), timeV = numOrNull(f.timeSec);
+    if (setV === null) { toast('กรอกเบอร์บดก่อนบันทึก', 'error'); return; }
+    if (timeV === null) { toast('กรอกเวลาสกัดก่อนบันทึก', 'error'); return; }
+    var payload = { beanId: S.bean, round: ROUNDS[S.round], setValue: setV, timeSec: timeV, grams: numOrNull(f.grams), tamp: numOrNull(f.tamp),
+      perfect: !!f.perfect, note: f.note, recorder: f.recorder, targetDose: numOrNull(f.tDose), targetYield: numOrNull(f.tYield), targetTime: numOrNull(f.tTime) };
+    S.lastBy = (f.recorder || '').trim() || S.lastBy;
+    callServerWithFeedback('saveShotLog', [payload], { button: btn }).then(function (r) {
+      toast(r.message, 'success');
+      return callServer('getShotData', {});
+    }).then(function (d) {
+      S.data = d;
+      var other = routine().filter(function (b) { return !findLog(d.today, ROUNDS[S.round], b.beanId); })[0];
+      if (other) S.bean = other.beanId;
+      else { for (var i = 0; i < 3; i++) if (!roundDone(i)) { S.round = i; S.bean = routine().filter(function (b) { return !findLog(d.today, ROUNDS[i], b.beanId); })[0].beanId; break; } }
+      initForm(); render();
+    }).catch(function () {});
+  }
+
+  function saveAttempt(perfect, btn) {
+    var f = S.spForm, setV = numOrNull(f.setValue), timeV = numOrNull(f.timeSec);
+    if (setV === null) { toast('กรอกเบอร์ EK43T ก่อนบันทึก', 'error'); return; }
+    if (timeV === null) { toast('กรอกเวลาสกัดก่อนบันทึก', 'error'); return; }
+    var payload = { beanId: S.spBean, round: 'NEW_BAG', setValue: setV, timeSec: timeV, grams: numOrNull(f.grams), yieldGram: numOrNull(f.yieldGram),
+      perfect: perfect, note: f.note, recorder: f.recorder };
+    S.lastBy = (f.recorder || '').trim() || S.lastBy;
+    callServerWithFeedback('saveShotLog', [payload], { button: btn }).then(function (r) {
+      toast(r.message, 'success');
+      return callServer('getShotData', {});
+    }).then(function (d) {
+      S.data = d;
+      if (perfect) S.spBean = null;
+      else { var keep = S.spForm; keep.note = ''; }
+      render();
+    }).catch(function () {});
+  }
+
+  function saveBean(row, btn) {
+    function g(k) { var i = row.querySelector('[data-r="' + k + '"]'); return i ? i.value : ''; }
+    var payload = { beanId: row.getAttribute('data-bean'), isRoutine: row.querySelector('[data-r="routine"]').checked,
+      targetDose: g('targetDose'), targetYield: g('targetYield'), targetTime: g('targetTime'), lastScale: g('lastScale') };
+    callServerWithFeedback('setShotBean', [payload], { button: btn }).then(function (r) {
+      toast(r.message, 'success');
+      S.tab = 'settings';
+      return reload();
+    }).catch(function () {});
+  }
+
+  var rootEl = el('page-shotLog');
+  rootEl.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-a]'); if (!t || !rootEl.contains(t)) return;
+    var a = t.getAttribute('data-a');
+    if (a === 'tab') { S.tab = t.getAttribute('data-tab'); render(); }
+    else if (a === 'round') { S.tab = 'daily'; S.round = Number(t.getAttribute('data-round')); initForm(); render(); }
+    else if (a === 'bean') { S.bean = t.getAttribute('data-bean'); initForm(); render(); }
+    else if (a === 'hbean') { S.hbean = t.getAttribute('data-bean'); render(); }
+    else if (a === 'step') {
+      var f = formOf(t.getAttribute('data-s')), k = t.getAttribute('data-f'), cur = numOrNull(f[k]);
+      f[k] = Math.max(0, Math.round(((cur === null ? 0 : cur) + Number(t.getAttribute('data-d'))) * 10) / 10);
+      el('sl-' + t.getAttribute('data-s') + '-' + k).value = val(f[k]);
+      if (t.getAttribute('data-s') === 'd') updateHint();
+    }
+    else if (a === 'perfect') {
+      S.form.perfect = !S.form.perfect; t.classList.toggle('sl-on', S.form.perfect); t.setAttribute('aria-pressed', S.form.perfect);
+      t.textContent = S.form.perfect ? '✓ Perfect Shot' : 'ทำเครื่องหมาย Perfect Shot';
+    }
+    else if (a === 'save') saveDaily(t);
+    else if (a === 'sp-open') { initSpForm(t.getAttribute('data-bean')); render(); }
+    else if (a === 'sp-add') saveAttempt(false, t);
+    else if (a === 'sp-perfect') saveAttempt(true, t);
+    else if (a === 'sp-close') { S.spBean = null; render(); }
+    else if (a === 'save-bean') saveBean(t.closest('.sl-set'), t);
+  });
+  rootEl.addEventListener('input', function (e) {
+    var t = e.target, k = t.getAttribute && t.getAttribute('data-f'); if (!k) return;
+    var f = formOf(t.getAttribute('data-s')); if (!f) return;
+    if (k === 'note' || k === 'recorder') f[k] = t.value; else f[k] = t.value === '' ? '' : Number(t.value);
+    if (t.getAttribute('data-s') === 'd') updateHint();
+  });
+
+  window.Pages.shotLog = { init: init };
+})();
+</script>
