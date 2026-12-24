@@ -18,6 +18,7 @@
 <div class="form-hint" style="margin:0 0 10px;">ติ๊กธีมที่ต้องการให้ผู้ใช้เลือกได้ ธีมที่ไม่ติ๊กจะถูกซ่อน (ผู้ที่กำลังใช้ธีมนั้นจะถูกสลับไปธีมแรกที่เปิดอยู่)</div>
 <div id="theme-body"></div>
 </div>
+<div class="card" id="branch-theme-card"></div>
 <div id="um-body">
     <div class="loading-overlay"><span class="spinner"></span> กำลังโหลดข้อมูล...</div>
   </div>
@@ -83,7 +84,29 @@ function renderPerms() {
       .then(function () { e.target.disabled = false; });
   });
 
+  function branches() { return (App.currentUser && App.currentUser.branches) || []; }
+
+  function renderBranchThemes() {
+    document.getElementById('branch-theme-card').innerHTML = '<div style="font-weight:700;margin-bottom:8px">🏠 ธีมประจำสาขา</div>' +
+      branches().map(function (b) {
+        return '<div class="form-group"><label class="form-label">' + escapeHtml_(b.name) + '</label><select class="form-control br-theme" data-br="' + b.id + '">' +
+          '<option value="">ให้ผู้ใช้เลือกเอง</option>' + THEME_OPTS.map(function (t) {
+            return '<option value="' + t[0] + '"' + (b.theme === t[0] ? ' selected' : '') + '>' + t[1] + '</option>';
+          }).join('') + '</select></div>';
+      }).join('');
+  }
+
+  document.addEventListener('change', function (e) {
+    if (!e.target.classList.contains('br-theme')) return;
+    var id = e.target.getAttribute('data-br');
+    callServer('setBranchTheme', { branchId: id, theme: e.target.value }).then(function () {
+      branches().forEach(function (b) { if (b.id === id) b.theme = e.target.value || null; });
+      toast('บันทึกธีมประจำสาขาแล้ว (มีผลเมื่อเปิดหน้าใหม่)', 'success');
+    }).catch(function (err) { toast(extractErrorMessage_(err), 'error'); });
+  });
+
   function render() {
+    renderBranchThemes();
     renderPerms();
 renderThemeAdmin();
     var body = document.getElementById('um-body');
@@ -102,6 +125,9 @@ renderThemeAdmin();
               (!u.registered ? ' <span class="badge">ยังไม่เคยสมัคร</span>' : '') +
               (isMe ? ' <span class="badge">คุณ</span>' : '') + '</div>' +
             '<div class="form-hint" style="margin:2px 0 10px;">' + escapeHtml_(u.contactEmail ? 'อีเมล: ' + u.contactEmail : 'ไม่ได้ระบุอีเมล') + '</div>' +
+            '<div class="form-group"><label class="form-label">สาขา</label><select class="form-control um-branch">' +
+              branches().map(function (b) { return '<option value="' + b.id + '"' + (u.branchId === b.id ? ' selected' : '') + '>' + escapeHtml_(b.name) + '</option>'; }).join('') +
+            '</select></div>' +
             '<div class="form-row">' +
               '<div class="form-group"><label class="form-label">สิทธิ์</label>' +
                 '<select class="form-control um-role"' + (isMe ? ' disabled' : '') + '>' + opts + '</select></div>' +
@@ -131,6 +157,7 @@ renderThemeAdmin();
       var data = {
         email: email,
         role: card.querySelector('.um-role').value,
+        branchId: card.querySelector('.um-branch').value,
         active: card.querySelector('.um-active').value === '1'
       };
       callServerWithFeedback('updateUser', [data], { button: e.target }).then(function () {

@@ -40,6 +40,15 @@
   .theme-opt b { display: block; font-size: 15px; } .theme-opt small { display: block; color: #6b5f58; font-size: 13px; line-height: 1.35; }
   .theme-opt .ck { margin-left: auto; font-weight: 700; color: #6f4e37; }
   @media (max-width: 560px) { .theme-btn-text { display: none; } .theme-btn { padding: 7px 9px; } .topbar-right { gap: 6px; } .topbar .store-name { font-size: 15px !important; line-height: 1.25; } }
+  html[data-branch="way"] { --br-bg: #ffd23f; --br-fg: #231a00; }
+  html[data-branch="tgc"] { --br-bg: #1436a8; --br-fg: #fff; }
+  html body #app .topbar { flex-wrap: wrap; padding-top: 0; }
+  html body #app .topbar .store-name { flex: 1 1 0; }
+  #branch-banner { order: -1; flex: 0 0 calc(100% + 40px); margin: 0 -20px 8px; padding: 8px 12px 10px; background: var(--br-bg, #222); color: var(--br-fg, #fff); text-align: center; border-bottom: 4px solid rgba(0,0,0,.35); font-family: -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  #branch-banner small { display: block; font-size: 14px; font-weight: 700; }
+  #branch-banner strong { display: block; font-size: clamp(24px, 7vw, 38px); font-weight: 900; line-height: 1.2; }
+  #branch-select { font: inherit; font-size: 14px; margin-top: 6px; padding: 4px 8px; border-radius: 8px; }
+  .modal-box::before { content: attr(data-branch-label); display: block; margin-bottom: 10px; padding: 8px; border-radius: 8px; background: var(--br-bg); color: var(--br-fg); font-size: 20px; font-weight: 900; text-align: center; }
 </style>
 </head>
 <body>
@@ -88,6 +97,7 @@
 <div id="app-root" style="display:none;">
   <div id="app">
     <div class="topbar">
+      <div id="branch-banner" role="status"><small>คุณกำลังบันทึกในสาขา</small><strong id="branch-name"></strong><select id="branch-select" aria-label="เลือกสาขา" hidden></select></div>
       <div class="store-name" id="store-name-label">We Are Young - ระบบจัดการสต๊อกเมล็ดกาแฟ</div>
       <div class="topbar-right">
         <div class="theme-picker">
@@ -129,9 +139,32 @@ window.Pages = window.Pages || {};
 
 // ---------- ตัวแปล google.script.run -> Supabase ----------
 // ทำให้ Scripts.html และหน้าจอเดิมทำงานได้โดยไม่ต้องแก้โค้ด
+// ---------- สาขา: แอดมินสลับดูได้ คนอื่นถูกล็อกตามบัญชี (ตรวจที่ฐานข้อมูลอีกชั้น) ----------
+function viewBranch_() { try { return localStorage.getItem('coffee_branch'); } catch (e) { return window.VIEW_BRANCH || null; } }
+function showBranch_(user) {
+  var cur = (user.branches || []).filter(function (b) { return b.id === user.branchId; })[0];
+  if (!cur) return;
+  document.documentElement.setAttribute('data-branch', cur.id);
+  document.getElementById('branch-name').textContent = '📍 ' + cur.name;
+  document.getElementById('modal-box').setAttribute('data-branch-label', '📍 สาขา ' + cur.name);
+  var sel = document.getElementById('branch-select');
+  sel.hidden = user.role !== 'ADMIN';
+  sel.textContent = '';
+  user.branches.forEach(function (b) {
+    var o = document.createElement('option');
+    o.value = b.id; o.textContent = 'ดูสาขา: ' + b.name; o.selected = b.id === cur.id;
+    sel.appendChild(o);
+  });
+  sel.onchange = function () {
+    try { localStorage.setItem('coffee_branch', sel.value); } catch (e) {}
+    location.reload();
+  };
+}
+
 async function callApi(fn, args) {
-  var res = await db.rpc('api', { fn: fn, args: args });
+  var res = await db.rpc('api', { fn: fn, args: args, p_branch: viewBranch_() });
   if (res.error) throw new Error(res.error.message);
+  if (fn === 'getCurrentUser' && res.data && res.data.allowed) showBranch_(res.data);
   return res.data;
 }
 function makeRunner(ok, fail) {
