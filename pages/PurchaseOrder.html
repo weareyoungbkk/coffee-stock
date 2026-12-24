@@ -86,7 +86,7 @@ body.innerHTML = '<div class="error-banner">คำนวณไม่สำเร
 function rowHtml_(row) {
 var st = CALC.state[row.beanId];
 return '<div class="po-row" data-bean-id="' + row.beanId + '">' +
-'<div class="po-name"><div style="font-weight:800;">' + escapeHtml_(row.beanName) + '</div>' +
+'<div class="po-name"><div style="font-weight:800;">' + escapeHtml_(row.beanName) + '</div>' + orderNameHtml_(row.orderName) +
 '<div style="font-size:12px;opacity:.7;">สต๊อก ' + fmtWeight(row.currentStockGram) + ' • รอรับ ' + fmtWeight(row.pendingStockGram) + ' • ถุงละ ' + fmtWeight(row.bagSizeGram) + '</div></div>' +
 '<div><div class="po-rec"><span class="po-rec-val">' + st.rec + '</span> <small>ถุง</small></div>' +
 '<div style="font-size:12px;opacity:.7;">ใช้สัปดาห์ก่อน ' + fmtWeight(row.previousWeekUsageGram) + '</div></div>' +
@@ -151,7 +151,7 @@ forecastMultiplier: st.mult, forecastUsageGram: st.forecast, safetyStockGram: st
 currentStockGram: r.currentStockGram, pendingStockGram: r.pendingStockGram,
 recommendedOrderGram: st.recGram, recommendedBagQty: st.rec, actualOrderBagQty: st.qty, note: note, batchId: batchId
 }], { button: btn, silent: true });
-done.push({ name: r.beanName, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
+done.push({ name: r.beanName, orderName: r.orderName, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
 }
 } catch (e) {
 toast('สร้างได้ ' + done.length + ' จาก ' + items.length + ' รายการ: ' + extractErrorMessage_(e), 'error');
@@ -164,11 +164,16 @@ renderOrderList_();
 }
 }
 
+// ชื่อในใบสั่งซื้อ (ไม่บังคับ) แสดงเป็นบรรทัดเล็กใต้ชื่อเมล็ด
+function orderNameHtml_(name) {
+return name ? '<div style="font-size:12px;opacity:.7;">' + escapeHtml_(name) + '</div>' : '';
+}
+
 function showDoc_(items, note) {
 var d = todayISO(), bags = 0, grams = 0;
 var rowsHtml = items.map(function (it, i) {
 bags += it.bags; grams += it.bags * it.bagGram;
-return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml_(it.name) + (it.roast ? ' <span style="color:#777;">(' + escapeHtml_(it.roast) + ')</span>' : '') + '</td>' +
+return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml_(it.name) + (it.roast ? ' <span style="color:#777;">(' + escapeHtml_(it.roast) + ')</span>' : '') + orderNameHtml_(it.orderName) + '</td>' +
 '<td class="n">' + it.bags + ' ถุง</td><td class="n">' + Number(it.bagGram).toLocaleString('en-US') + ' กรัม/ถุง</td><td class="n">' + Number(it.bags * it.bagGram).toLocaleString('en-US') + ' กรัม</td></tr>';
 }).join('');
 document.getElementById('po-doc-wrap').innerHTML =
@@ -203,7 +208,7 @@ var badge = allCancelled ? 'ยกเลิกทั้งใบ' : (anyReceived
 var lines = g.lines.map(function (o) {
 var canReceive = o.status === 'ORDERED' || o.status === 'PARTIALLY_RECEIVED';
 return '<div style="padding:10px 0;border-top:1px solid rgba(0,0,0,.08);' + (o.status === 'CANCELLED' ? 'opacity:.5;text-decoration:line-through;' : '') + '">' +
-'<div style="display:flex;justify-content:space-between;gap:10px;"><b>' + escapeHtml_(o.beanName) + '</b><span>' + o.actualOrderBagQty + ' ถุง (' + Number(o.actualOrderGram).toLocaleString('en-US') + ' กรัม)</span></div>' +
+'<div style="display:flex;justify-content:space-between;gap:10px;"><div><b>' + escapeHtml_(o.beanName) + '</b>' + orderNameHtml_(o.orderName) + '</div><span>' + o.actualOrderBagQty + ' ถุง (' + Number(o.actualOrderGram).toLocaleString('en-US') + ' กรัม)</span></div>' +
 (o.status !== 'ORDERED' && o.status !== 'CANCELLED' ? '<div class="form-hint" style="margin:2px 0 0;">' + statusLabel_(o.status) + '</div>' : '') +
 (canReceive ? '<button type="button" class="btn btn-primary btn-sm receive-po-btn" data-order-id="' + o.orderId + '" style="margin-top:8px;">รับสินค้าเข้าจากรายการนี้</button>' : '') +
 (isAdmin && o.status === 'ORDERED' ? ' <button type="button" class="btn btn-secondary btn-sm edit-po-btn" data-order-id="' + o.orderId + '" style="margin-top:8px;">✏️ แก้ไขจำนวน</button>' +
