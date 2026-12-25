@@ -21,6 +21,7 @@
                     { id: 'receiveStock', label: 'รับสินค้าเข้า', icon: '📦', roles: ['STAFF', 'HEAD_BAR', 'ADMIN'] },
                       { id: 'openBag', label: 'เปิดถุงใหม่', icon: '🎒', roles: ['STAFF', 'HEAD_BAR', 'ADMIN'] },
                         { id: 'wasteLog', label: 'บันทึกของเสีย', icon: '🗑️', roles: ['STAFF', 'HEAD_BAR', 'ADMIN'] },
+                        { id: 'transfer', label: 'โอนถุง', icon: '🔁', roles: ['STAFF', 'HEAD_BAR', 'ADMIN'] },
 { id: 'shotLog', label: 'ตั้งช็อต', icon: '☕', roles: ['STAFF', 'HEAD_BAR', 'ADMIN'] },
 { id: 'dailyClosing', label: 'ปิดร้าน', icon: '🌙', roles: ['STAFF', 'HEAD_BAR', 'ADMIN'] },
                           { id: 'weeklyReport', label: 'รายงานสัปดาห์', icon: '📊', roles: ['STAFF', 'HEAD_BAR', 'ADMIN'] },
@@ -196,9 +197,10 @@ var ACTION_LABELS_ = {
   UPDATE_DAILY_CLOSING: 'แก้ไขยอดปิดร้าน', STOCK_COUNT: 'ตรวจนับสต๊อก', CREATE_PURCHASE_ORDER: 'สร้างใบสั่งซื้อ',
   UPDATE_PURCHASE_ORDER: 'แก้ไขใบสั่งซื้อ', CANCEL_PURCHASE_ORDER: 'ยกเลิกใบสั่งซื้อ', RECEIVE_PURCHASE_ORDER: 'รับสินค้าตามใบสั่งซื้อ',
   CREATE_BEAN: 'เพิ่มเมล็ด', UPDATE_BEAN: 'แก้ไขเมล็ด', CREATE_USER: 'เพิ่มผู้ใช้', UPDATE_USER: 'แก้ไขผู้ใช้', RESET_PASSWORD: 'ตั้งรหัสผ่านใหม่',
-  UPDATE_ROLE_PERMISSIONS: 'ตั้งสิทธิ์บทบาท', UPDATE_THEMES: 'ตั้งค่าธีม'
+  UPDATE_ROLE_PERMISSIONS: 'ตั้งสิทธิ์บทบาท', UPDATE_THEMES: 'ตั้งค่าธีม',
+  TRANSFER_SEND: 'ส่งถุงไปอีกสาขา', TRANSFER_RECEIVE: 'รับถุงจากอีกสาขา', TRANSFER_CANCEL: 'ยกเลิกการส่งถุง', BEAN_PAIR: 'จับคู่เมล็ด'
 };
-var LOG_PAGES_ = ['dashboard', 'receiveStock', 'openBag', 'wasteLog', 'dailyClosing', 'purchaseOrder', 'stockCount', 'beanMaster', 'userManagement'];
+var LOG_PAGES_ = ['dashboard', 'transfer', 'receiveStock', 'openBag', 'wasteLog', 'dailyClosing', 'purchaseOrder', 'stockCount', 'beanMaster', 'userManagement'];
 
 function renderActivityLog_(pageId) {
   if (LOG_PAGES_.indexOf(pageId) === -1) return;
@@ -246,7 +248,7 @@ function buildNav() {
 
                                                                                                                                                                                                                                                                                                                                                                         // Sidebar (desktop) — แสดงทุกเมนูที่มีสิทธิ์
                                                                                                                                                                                                                                                                                                                                                                           var sidebar = document.getElementById('sidebar-nav');
-                                                                                                                                                                                                                                                                                                                                                                            var NAV_GROUP = { dashboard: 'ภาพรวม', receiveStock: 'งานประจำวัน', openBag: 'งานประจำวัน', wasteLog: 'งานประจำวัน', dailyClosing: 'งานประจำวัน',
+                                                                                                                                                                                                                                                                                                                                                                            var NAV_GROUP = { dashboard: 'ภาพรวม', receiveStock: 'งานประจำวัน', openBag: 'งานประจำวัน', wasteLog: 'งานประจำวัน', transfer: 'งานประจำวัน', dailyClosing: 'งานประจำวัน',
 weeklyReport: 'ดูข้อมูลและสั่งซื้อ', purchaseOrder: 'ดูข้อมูลและสั่งซื้อ', stockCount: 'ดูข้อมูลและสั่งซื้อ', beanMaster: 'ตั้งค่า', userManagement: 'ตั้งค่า' };
 var lastGroup = '';
 sidebar.innerHTML = visibleItems.map(function (n) {

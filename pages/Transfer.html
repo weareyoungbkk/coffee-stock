@@ -1,0 +1,135 @@
+<section class="page-section" id="page-transfer">
+  <div class="section-header"><h2>🔁 โอนถุงระหว่างสาขา</h2></div>
+  <p class="form-hint" style="margin-bottom:14px;">โอนได้เฉพาะถุงที่ยังไม่เปิด ปลายทางต้องกดรับจึงจะเข้าสต๊อก</p>
+  <div id="tf-body"></div>
+</section>
+
+<script>
+(function () {
+  var DATA = null;
+
+  function branchName(id) {
+    var b = ((App.currentUser && App.currentUser.branches) || []).filter(function (x) { return x.id === id; })[0];
+    return b ? b.name : id;
+  }
+  function bags(gram, size) { return size > 0 ? Math.floor(Number(gram) / Number(size)) : 0; }
+  function when(v) {
+    return new Date(v).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function init() {
+    var body = document.getElementById('tf-body');
+    body.innerHTML = '<div class="loading-overlay"><span class="spinner"></span> กำลังโหลด...</div>';
+    callServer('getTransferData').then(function (d) { DATA = d; draw(); }).catch(function (err) {
+      body.innerHTML = '<div class="error-banner">โหลดไม่สำเร็จ: ' + escapeHtml_(extractErrorMessage_(err)) + '</div>';
+    });
+  }
+
+  function itemHtml(t) {
+    var mine = DATA.branchId, incoming = t.toBranch === mine;
+    var status = { SENT: incoming ? 'รอคุณกดรับ' : 'รอปลายทางรับ', RECEIVED: 'รับแล้ว', CANCELLED: 'ยกเลิก' }[t.status];
+    var button = t.status !== 'SENT' ? '' : (incoming
+      ? '<button type="button" class="btn btn-primary btn-sm" data-act="receiveTransfer" data-id="' + t.transferId + '" style="margin-top:8px;">ยืนยันรับเข้าสต๊อก</button>'
+      : '<button type="button" class="btn btn-secondary btn-sm" data-act="cancelTransfer" data-id="' + t.transferId + '" style="margin-top:8px;">ยกเลิกการส่ง</button>');
+    return '<div class="card"><div class="bean-card-head"><div><div class="name">' + escapeHtml_(incoming ? t.toName : t.fromName) + ' • ' + t.bagQty + ' ถุง</div>' +
+      '<div class="roast">' + escapeHtml_(branchName(t.fromBranch)) + ' → ' + escapeHtml_(branchName(t.toBranch)) + '</div></div>' +
+      '<span class="badge">' + status + '</span></div>' +
+      '<div class="form-hint">ส่งโดย ' + escapeHtml_(t.sentBy || '-') + ' ' + when(t.sentAt) +
+      (t.closedAt ? ' • ' + (t.status === 'RECEIVED' ? 'รับโดย ' : 'ยกเลิกโดย ') + escapeHtml_(t.closedBy || '-') + ' ' + when(t.closedAt) : '') +
+      (t.note ? '<br>หมายเหตุ: ' + escapeHtml_(t.note) : '') + '</div>' + button + '</div>';
+  }
+
+  function sendFormHtml() {
+    if (!DATA.beans.length) {
+      return '<div class="card"><div class="empty-state">ยังไม่มีเมล็ดที่จับคู่สองสาขา' +
+        (DATA.pairing ? ' จับคู่ได้ที่หัวข้อด้านล่าง' : ' ให้ผู้ดูแลระบบจับคู่ก่อน') + '</div></div>';
+    }
+    return '<div class="card">' +
+      '<div class="form-group"><label class="form-label">เมล็ดที่จะส่ง</label><select class="form-control" id="tf-bean">' +
+      DATA.beans.map(function (b) {
+        return '<option value="' + b.beanId + '">' + escapeHtml_(b.beanName) + ' (มี ' + bags(b.sealedGram, b.bagGram) + ' ถุง)</option>';
+      }).join('') + '</select><div class="form-hint" id="tf-info" style="margin-top:6px;"></div></div>' +
+      '<div class="form-group"><label class="form-label">จำนวนถุง</label><input class="form-control" type="number" min="1" step="1" value="1" id="tf-qty" inputmode="numeric"></div>' +
+      '<div class="form-group"><label class="form-label">หมายเหตุ</label><input class="form-control" id="tf-note"></div>' +
+      '<button type="button" class="btn btn-primary" id="tf-send">ส่งไปอีกสาขา</button></div>';
+  }
+
+  function pairingHtml() {
+    if (!DATA.pairing) return '';
+    var mine = DATA.pairing.filter(function (b) { return b.branchId === DATA.branchId; });
+    var others = DATA.pairing.filter(function (b) { return b.branchId !== DATA.branchId; });
+    return '<details class="card"' + (DATA.beans.length ? '' : ' open') + '><summary style="font-weight:800;cursor:pointer;">จับคู่เมล็ดที่ใช้ร่วมกัน (ผู้ดูแลระบบ)</summary>' +
+      '<p class="form-hint">เลือกเมล็ดตัวเดียวกันของอีกสาขา จับคู่ได้เมื่อขนาดถุงเท่ากัน</p>' +
+      mine.map(function (b) {
+        var options = others.filter(function (o) { return Number(o.bagGram) === Number(b.bagGram) || o.beanId === b.partnerId; });
+        return '<div class="form-group"><label class="form-label">' + escapeHtml_(b.beanName) + ' (' + Number(b.bagGram) + ' g)</label>' +
+          '<select class="form-control tf-pair" data-bean="' + b.beanId + '"><option value="">ไม่จับคู่</option>' +
+          options.map(function (o) {
+            return '<option value="' + o.beanId + '"' + (o.beanId === b.partnerId ? ' selected' : '') + '>' + escapeHtml_(o.beanName) + '</option>';
+          }).join('') + '</select></div>';
+      }).join('') + '</details>';
+  }
+
+  function draw() {
+    var body = document.getElementById('tf-body');
+    var pending = DATA.transfers.filter(function (t) { return t.status === 'SENT'; });
+    var incoming = pending.filter(function (t) { return t.toBranch === DATA.branchId; });
+    var outgoing = pending.filter(function (t) { return t.toBranch !== DATA.branchId; });
+    var done = DATA.transfers.filter(function (t) { return t.status !== 'SENT'; });
+    body.innerHTML =
+      (incoming.length ? '<h3>📥 รอรับเข้า (' + incoming.length + ')</h3>' + incoming.map(itemHtml).join('') : '') +
+      '<h3>📤 ส่งถุง</h3>' + sendFormHtml() +
+      (outgoing.length ? '<h3>รอปลายทางรับ</h3>' + outgoing.map(itemHtml).join('') : '') +
+      pairingHtml() +
+      (done.length ? '<h3>ประวัติการโอน</h3>' + done.map(itemHtml).join('') : '');
+    wire();
+  }
+
+  function wire() {
+    var body = document.getElementById('tf-body');
+    var sel = document.getElementById('tf-bean');
+    function current() { return DATA.beans.filter(function (b) { return b.beanId === sel.value; })[0]; }
+    function info() {
+      var b = current();
+      document.getElementById('tf-info').textContent = 'ปลายทาง: ' + branchName(b.toBranch) + ' (' + b.partnerName + ') มีถุงปิด ' + bags(b.partnerSealedGram, b.partnerBagGram) + ' ถุง';
+    }
+    if (sel) {
+      sel.onchange = info;
+      info();
+      document.getElementById('tf-send').onclick = function () {
+        var b = current(), qty = Number(document.getElementById('tf-qty').value);
+        var note = document.getElementById('tf-note').value, btn = this;
+        if (!Number.isInteger(qty) || qty < 1) { toast('จำนวนถุงต้องเป็นจำนวนเต็มตั้งแต่ 1', 'error'); return; }
+        if (qty > bags(b.sealedGram, b.bagGram)) { toast('ถุงปิดไม่พอ มีอยู่ ' + bags(b.sealedGram, b.bagGram) + ' ถุง', 'error'); return; }
+        confirmDialog('ยืนยันการส่งถุง', 'ส่ง ' + b.beanName + ' ' + qty + ' ถุง ไป ' + branchName(b.toBranch) + ' ใช่หรือไม่?', 'ยืนยันส่ง').then(function (ok) {
+          if (!ok) return;
+          callServerWithFeedback('sendTransfer', [{ beanId: b.beanId, bagQty: qty, note: note }], { button: btn }).then(function (r) {
+            toast(r.message, 'success'); init();
+          }).catch(function () {});
+        });
+      };
+    }
+    body.querySelectorAll('[data-act]').forEach(function (btn) {
+      btn.onclick = function () {
+        var act = btn.getAttribute('data-act'), receive = act === 'receiveTransfer';
+        confirmDialog(receive ? 'ยืนยันรับถุง' : 'ยกเลิกการส่ง', receive ? 'นับถุงครบแล้ว รับเข้าสต๊อกใช่หรือไม่?' : 'ยกเลิกรายการนี้และคืนยอดเข้าสต๊อกใช่หรือไม่?', 'ยืนยัน').then(function (ok) {
+          if (!ok) return;
+          callServerWithFeedback(act, [btn.getAttribute('data-id')], { button: btn }).then(function (r) {
+            toast(r.message, 'success'); init();
+          }).catch(function () { init(); });
+        });
+      };
+    });
+    body.querySelectorAll('.tf-pair').forEach(function (s) {
+      s.onchange = function () {
+        s.disabled = true;
+        callServerWithFeedback('setBeanPair', [{ beanId: s.getAttribute('data-bean'), partnerId: s.value }]).then(function () {
+          toast('บันทึกการจับคู่แล้ว', 'success'); init();
+        }).catch(function () { init(); });
+      };
+    });
+  }
+
+  window.Pages.transfer = { init: init };
+})();
+</script>

@@ -88,6 +88,7 @@ rows.map(rowHtml_).join('') +
 '<div id="po-total-line" style="font-weight:800;font-size:16px;margin:10px 0;"></div>' +
 '<button type="button" class="btn btn-primary" id="po-create-btn">🧾 สร้างใบสั่งซื้อ</button></div>';
 rows.forEach(wireRow_);
+      rows.forEach(function (r) { applyPair_(r); });
 updateTotal_();
 document.getElementById('po-create-btn').onclick = createOrders_;
 }).catch(function (err) {
@@ -117,7 +118,8 @@ function diff() {
 var d = st.qty - st.rec, n = el.querySelector('.po-diff');
 n.textContent = d === 0 ? 'ตามที่ระบบแนะนำ' : (d > 0 ? 'มากกว่าที่แนะนำ ' + d + ' ถุง' : 'น้อยกว่าที่แนะนำ ' + (-d) + ' ถุง');
 }
-function setQty(v) { st.qty = Math.max(0, Math.floor(Number(v) || 0)); qty.value = st.qty; diff(); updateTotal_(); }
+st.setQty = setQty;
+    function setQty(v) { st.qty = Math.max(0, Math.floor(Number(v) || 0)); qty.value = st.qty; diff(); updateTotal_(); }
 function recompute() {
 var m = sel.value === 'custom' ? (Number(cust.value) || 1) : Number(sel.value);
 var forecast = Math.round(row.previousWeekUsageGram * m);
@@ -125,8 +127,9 @@ var safety = Math.round(forecast * (row.safetyStockPercent / 100));
 var recGram = Math.max(0, forecast + safety - row.currentStockGram - row.pendingStockGram);
 st.mult = m; st.forecast = forecast; st.safety = safety; st.recGram = recGram;
 st.rec = Math.ceil(recGram / row.bagSizeGram) || 0;
-el.querySelector('.po-rec-val').textContent = st.rec;
-setQty(st.rec);
+      el.querySelector('.po-rec-val').textContent = st.rec;
+      setQty(st.rec);
+      applyPair_(row);
 }
 sel.onchange = function () { cust.style.display = sel.value === 'custom' ? '' : 'none'; recompute(); };
 cust.oninput = recompute;
@@ -136,7 +139,30 @@ qty.oninput = function () { setQty(qty.value); };
 diff();
 }
 
-function updateTotal_() {
+/** เมล็ดคู่สองสาขา (เห็นครบทั้งคู่เฉพาะ ADMIN): รวมกรัมที่ขาดแล้วปัดขึ้นครั้งเดียว แล้วแบ่งถุงเข้าสาขา */
+  function applyPair_(row) {
+    if (!row.pairId) return;
+    var pair = CALC.rows.filter(function (r) { return r.pairId === row.pairId; });
+    if (pair.length !== 2 || Number(pair[0].bagSizeGram) !== Number(pair[1].bagSizeGram)) return;
+    var need = pair.map(function (r) { return CALC.state[r.beanId].recGram / r.bagSizeGram; });
+    var total = Math.ceil((CALC.state[pair[0].beanId].recGram + CALC.state[pair[1].beanId].recGram) / pair[0].bagSizeGram) || 0;
+    var alloc = need.map(Math.floor);
+    var left = total - alloc[0] - alloc[1];
+    (need[1] % 1 > need[0] % 1 ? [1, 0] : [0, 1]).forEach(function (i) { if (left > 0) { alloc[i]++; left--; } });
+    pair.forEach(function (r, i) {
+      var st = CALC.state[r.beanId];
+      var el = document.querySelector('#po-calc-body .po-row[data-bean-id="' + r.beanId + '"]');
+      var changed = st.rec !== alloc[i];
+      st.rec = alloc[i];
+      el.querySelector('.po-rec-val').textContent = st.rec;
+      var note = el.querySelector('.po-pair');
+      if (!note) { note = document.createElement('div'); note.className = 'po-pair'; el.querySelector('.po-name').appendChild(note); }
+      note.textContent = '🔗 เมล็ดร่วม: สองสาขาสั่งรวม ' + total + ' ถุง';
+      if (changed) st.setQty(st.rec);
+    });
+  }
+
+  function updateTotal_() {
 var bags = 0, grams = 0;
 CALC.rows.forEach(function (r) { var q = CALC.state[r.beanId].qty; bags += q; grams += q * r.bagSizeGram; });
 var t = document.getElementById('po-total-line');
@@ -163,7 +189,7 @@ forecastMultiplier: st.mult, forecastUsageGram: st.forecast, safetyStockGram: st
 currentStockGram: r.currentStockGram, pendingStockGram: r.pendingStockGram,
 recommendedOrderGram: st.recGram, recommendedBagQty: st.rec, actualOrderBagQty: st.qty, note: note, batchId: batchId
 }], { button: btn, silent: true });
-done.push({ beanId: r.beanId, name: r.beanName, orderName: r.orderName, supplier: r.supplier, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
+done.push({ beanId: r.beanId, pairId: r.pairId, branchId: r.branchId, name: r.beanName, orderName: r.orderName, supplier: r.supplier, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
 }
 } catch (e) {
 toast('สร้างได้ ' + done.length + ' จาก ' + items.length + ' รายการ: ' + extractErrorMessage_(e), 'error');
@@ -207,17 +233,48 @@ return '<div class="po-item-main">' + escapeHtml_(it.orderName || ours).replace(
 
 function money_(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
-function drawDoc_() {
+function docLines_() {
+    var out = [], byKey = {};
+    DOC.items.forEach(function (it) {
+      var key = it.pairId ? [it.pairId, it.bagGram, it.supplier].join('|') : '';
+      var line = key && byKey[key];
+      if (!line) {
+        line = { name: it.name, orderName: it.orderName, supplier: it.supplier, roast: it.roast, bags: 0, bagGram: it.bagGram, parts: [], split: '' };
+        out.push(line);
+        if (key) byKey[key] = line;
+      }
+      line.bags += it.bags;
+      line.parts.push(it);
+    });
+    out.forEach(function (line) {
+      if (line.parts.length < 2) return;
+      var tagOf = function (p) {
+        var b = ((App.currentUser && App.currentUser.branches) || []).filter(function (x) { return x.id === p.branchId; })[0];
+        return b ? b.tag : p.branchId;
+      };
+      line.name = line.name.replace(/^\[[^\]]*\]\s*/, '');
+      line.split = '<div class="po-item-sub">แบ่งเข้า ' + line.parts.map(function (p) { return escapeHtml_(tagOf(p)) + ' ' + p.bags + ' ถุง'; }).join(' • ') + '</div>';
+    });
+    return out;
+  }
+
+  function drawDoc_() {
 var d = DOC.date, bags = 0, grams = 0, sum = 0, missing = 0, price = DOC.showPrice && !!DOC.prices;
-var rowsHtml = DOC.items.map(function (it, i) {
+var rowsHtml = docLines_().map(function (it, i) {
 bags += it.bags; grams += it.bags * it.bagGram;
 var money = '';
 if (price) {
-var p = DOC.prices[it.beanId];
-if (p == null || Number(p) <= 0) { missing++; money = '<td class="n">–</td><td class="n">–</td>'; }
-else { var line = Math.round(Number(p) * it.bags * 100) / 100; sum += line; money = '<td class="n">' + money_(p) + '</td><td class="n">' + money_(line) + '</td>'; }
+var unit = null, line = 0, mixed = false, noPrice = false;
+        it.parts.forEach(function (x) {
+          var p = Number(DOC.prices[x.beanId]);
+          if (!(p > 0)) { noPrice = true; return; }
+          if (unit !== null && unit !== p) mixed = true;
+          unit = p; line += Math.round(p * x.bags * 100) / 100;
+        });
+        if (noPrice) { missing++; money = '<td class="n">–</td><td class="n">–</td>'; }
+        else { sum += line; money = '<td class="n">' + (mixed ? 'ต่างกัน' : money_(unit)) + '</td><td class="n">' + money_(line) + '</td>'; }
 }
-return '<tr><td>' + (i + 1) + '</td><td>' + docNameHtml_(it) + '</td>' +
+return '<tr><td>' + (i + 1) + '</td><td>' + docNameHtml_(it) + it.split + '</td>' +
 '<td class="n">' + it.bags + ' ถุง</td><td class="n">' + Number(it.bagGram).toLocaleString('en-US') + ' กรัม/ถุง</td><td class="n">' + Number(it.bags * it.bagGram).toLocaleString('en-US') + ' กรัม</td>' + money + '</tr>';
 }).join('');
 var totals = '<tr><td colspan="2">รวม</td><td class="n">' + bags + ' ถุง</td><td></td><td class="n">' + grams.toLocaleString('en-US') + ' กรัม</td>' +
@@ -313,7 +370,7 @@ btn.onclick = function () {
 var g = byId[btn.getAttribute('data-batch-id')];
 var lines = g.lines.filter(function (o) { return o.status !== 'CANCELLED'; });
 var note = lines.map(function (o) { return o.note; }).filter(Boolean)[0] || '';
-showDoc_(lines.map(function (o) { var q = Number(o.actualOrderBagQty); return { beanId: o.beanId, name: o.beanName, orderName: o.orderName, supplier: o.supplier, roast: '', bags: q, bagGram: q ? Number(o.actualOrderGram) / q : 0 }; }), note, String(g.date).slice(0, 10));
+showDoc_(lines.map(function (o) { var q = Number(o.actualOrderBagQty); return { beanId: o.beanId, pairId: o.pairId, branchId: o.branchId, name: o.beanName, orderName: o.orderName, supplier: o.supplier, roast: '', bags: q, bagGram: q ? Number(o.actualOrderGram) / q : 0 }; }), note, String(g.date).slice(0, 10));
 };
 });
 body.querySelectorAll('.receive-po-btn').forEach(function (btn) {
