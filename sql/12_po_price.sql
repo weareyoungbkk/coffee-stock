@@ -19,6 +19,24 @@ begin
   execute d;
 end $m$;
 
+-- ชื่อซัพพลายเออร์บนใบสั่งซื้อ
+do $m$
+declare d text;
+begin
+  d := pg_get_functiondef('public._po_row(beans_master,numeric)'::regprocedure);
+  if position($q$'supplier'$q$ in d) = 0 then
+    d := replace(d, $q$'beanName', b.bean_name,$q$, $q$'beanName', b.bean_name, 'supplier', b.supplier,$q$);
+    if position($q$'supplier'$q$ in d) = 0 then raise exception 'แก้ _po_row ไม่สำเร็จ'; end if;
+    execute d;
+  end if;
+  d := pg_get_functiondef('public.api_getpurchaseorders(jsonb)'::regprocedure);
+  if position($q$'supplier'$q$ in d) = 0 then
+    d := replace(d, $q$'actualOrderGram', o.actual_order_gram,$q$, $q$'actualOrderGram', o.actual_order_gram, 'supplier', m.supplier,$q$);
+    if position($q$'supplier'$q$ in d) = 0 then raise exception 'แก้ api_getpurchaseorders ไม่สำเร็จ'; end if;
+    execute d;
+  end if;
+end $m$;
+
 -- 2) ราคาสำหรับใบสั่งซื้อ
 create or replace function public.api_getpoprices(a jsonb) returns jsonb
 language plpgsql security definer set search_path to 'public' as $f$

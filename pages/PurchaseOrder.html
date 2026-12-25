@@ -30,6 +30,8 @@
 .po-doc th, .po-doc td { padding:9px 8px; border-bottom:1px solid #ddd; text-align:left; font-size:15px; }
 .po-doc th.n, .po-doc td.n { text-align:right; }
 .po-doc tfoot td { font-weight:800; border-top:2px solid #222; border-bottom:0; }
+.po-item-main { font-size:17px; font-weight:800; overflow-wrap:anywhere; }
+.po-item-sub { font-size:12px; color:#666; margin-top:2px; }
 .po-opts { display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-top:18px; font-weight:700; }
 .po-opts label { display:flex; gap:8px; align-items:center; }
 .po-opts select { width:auto; }
@@ -42,6 +44,7 @@
   .po-doc th:nth-child(4), .po-doc td:nth-child(4) { display:none; }
   .po-doc.priced th:nth-child(5), .po-doc.priced td:nth-child(5) { display:none; }
   .po-doc.priced th, .po-doc.priced td { font-size:13px; padding:8px 4px; }
+  .po-item-main { font-size:14px; }
   .po-row { grid-template-columns: 1fr 1fr; }
   .po-row.po-head { display:none; }
   .po-row .po-name { grid-column: 1 / -1; font-weight:800; font-size:16px; }
@@ -160,7 +163,7 @@ forecastMultiplier: st.mult, forecastUsageGram: st.forecast, safetyStockGram: st
 currentStockGram: r.currentStockGram, pendingStockGram: r.pendingStockGram,
 recommendedOrderGram: st.recGram, recommendedBagQty: st.rec, actualOrderBagQty: st.qty, note: note, batchId: batchId
 }], { button: btn, silent: true });
-done.push({ beanId: r.beanId, name: r.beanName, orderName: r.orderName, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
+done.push({ beanId: r.beanId, name: r.beanName, orderName: r.orderName, supplier: r.supplier, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
 }
 } catch (e) {
 toast('สร้างได้ ' + done.length + ' จาก ' + items.length + ' รายการ: ' + extractErrorMessage_(e), 'error');
@@ -194,6 +197,14 @@ doc.prices = prices || {}; drawDoc_();
 }
 }
 
+// บนใบสั่งซื้อ: ชื่อที่ซัพพลายเออร์รู้จักเป็นตัวใหญ่ ชื่อที่ร้านใช้และซัพพลายเออร์เป็นตัวเล็กด้านล่าง
+function docNameHtml_(it) {
+var ours = it.name + (it.roast ? ' (' + it.roast + ')' : '');
+return '<div class="po-item-main">' + escapeHtml_(it.orderName || ours).replace(/_/g, '_<wbr>') + '</div>' +
+(it.orderName ? '<div class="po-item-sub">' + escapeHtml_(ours) + '</div>' : '') +
+(it.supplier ? '<div class="po-item-sub">ซัพพลายเออร์: ' + escapeHtml_(it.supplier) + '</div>' : '');
+}
+
 function money_(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
 function drawDoc_() {
@@ -206,7 +217,7 @@ var p = DOC.prices[it.beanId];
 if (p == null || Number(p) <= 0) { missing++; money = '<td class="n">–</td><td class="n">–</td>'; }
 else { var line = Math.round(Number(p) * it.bags * 100) / 100; sum += line; money = '<td class="n">' + money_(p) + '</td><td class="n">' + money_(line) + '</td>'; }
 }
-return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml_(it.name) + (it.roast ? ' <span style="color:#777;">(' + escapeHtml_(it.roast) + ')</span>' : '') + orderNameHtml_(it.orderName) + '</td>' +
+return '<tr><td>' + (i + 1) + '</td><td>' + docNameHtml_(it) + '</td>' +
 '<td class="n">' + it.bags + ' ถุง</td><td class="n">' + Number(it.bagGram).toLocaleString('en-US') + ' กรัม/ถุง</td><td class="n">' + Number(it.bags * it.bagGram).toLocaleString('en-US') + ' กรัม</td>' + money + '</tr>';
 }).join('');
 var totals = '<tr><td colspan="2">รวม</td><td class="n">' + bags + ' ถุง</td><td></td><td class="n">' + grams.toLocaleString('en-US') + ' กรัม</td>' +
@@ -302,7 +313,7 @@ btn.onclick = function () {
 var g = byId[btn.getAttribute('data-batch-id')];
 var lines = g.lines.filter(function (o) { return o.status !== 'CANCELLED'; });
 var note = lines.map(function (o) { return o.note; }).filter(Boolean)[0] || '';
-showDoc_(lines.map(function (o) { var q = Number(o.actualOrderBagQty); return { beanId: o.beanId, name: o.beanName, orderName: o.orderName, roast: '', bags: q, bagGram: q ? Number(o.actualOrderGram) / q : 0 }; }), note, String(g.date).slice(0, 10));
+showDoc_(lines.map(function (o) { var q = Number(o.actualOrderBagQty); return { beanId: o.beanId, name: o.beanName, orderName: o.orderName, supplier: o.supplier, roast: '', bags: q, bagGram: q ? Number(o.actualOrderGram) / q : 0 }; }), note, String(g.date).slice(0, 10));
 };
 });
 body.querySelectorAll('.receive-po-btn').forEach(function (btn) {
