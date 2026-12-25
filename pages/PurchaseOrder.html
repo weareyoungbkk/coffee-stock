@@ -320,15 +320,17 @@ g.lines.push(o);
 body.innerHTML = groups.map(function (g) {
 var active = g.lines.filter(function (o) { return o.status !== 'CANCELLED'; });
 var allCancelled = active.length === 0;
-var anyReceived = g.lines.some(function (o) { return o.status === 'RECEIVED' || o.status === 'PARTIALLY_RECEIVED'; });
+var anyReceived = g.lines.some(function (o) { return o.status === 'RECEIVED' || o.status === 'PARTIALLY_RECEIVED' || o.status === 'NOT_RECEIVED'; });
 var totalBags = active.reduce(function (n, o) { return n + Number(o.actualOrderBagQty || 0); }, 0);
-var badge = allCancelled ? 'ยกเลิกทั้งใบ' : (anyReceived ? 'รับสินค้าแล้วบางส่วน' : 'สั่งแล้ว รอรับ');
+var openLines = g.lines.filter(function (o) { return o.status === 'ORDERED' || o.status === 'PARTIALLY_RECEIVED'; });
+var badge = allCancelled ? 'ยกเลิกทั้งใบ' : (!openLines.length ? 'ตรวจรับแล้ว' : (anyReceived ? 'ตรวจรับแล้วบางส่วน' : 'สั่งแล้ว รอรับ'));
+var branches = openLines.map(function (o) { return o.branchId; }).filter(function (b, i, a) { return a.indexOf(b) === i; });
 var lines = g.lines.map(function (o) {
-var canReceive = o.status === 'ORDERED' || o.status === 'PARTIALLY_RECEIVED';
+
 return '<div style="padding:10px 0;border-top:1px solid rgba(0,0,0,.08);' + (o.status === 'CANCELLED' ? 'opacity:.5;text-decoration:line-through;' : '') + '">' +
 '<div style="display:flex;justify-content:space-between;gap:10px;"><div><b>' + escapeHtml_(o.beanName) + '</b>' + orderNameHtml_(o.orderName) + '</div><span>' + o.actualOrderBagQty + ' ถุง (' + Number(o.actualOrderGram).toLocaleString('en-US') + ' กรัม)</span></div>' +
-(o.status !== 'ORDERED' && o.status !== 'CANCELLED' ? '<div class="form-hint" style="margin:2px 0 0;">' + statusLabel_(o.status) + '</div>' : '') +
-(canReceive ? '<button type="button" class="btn btn-primary btn-sm receive-po-btn" data-order-id="' + o.orderId + '" style="margin-top:8px;">รับสินค้าเข้าจากรายการนี้</button>' : '') +
+receiveResultHtml_(o) +
+
 (isAdmin && o.status === 'ORDERED' ? ' <button type="button" class="btn btn-secondary btn-sm edit-po-btn" data-order-id="' + o.orderId + '" style="margin-top:8px;">✏️ แก้ไขจำนวน</button>' +
 '<div class="po-edit-panel" id="po-edit-' + o.orderId + '" hidden style="margin-top:8px;"><label class="form-label">จำนวนถุงที่สั่ง</label>' +
 '<input class="form-control po-edit-qty" type="number" min="1" step="1" value="' + o.actualOrderBagQty + '">' +
@@ -340,6 +342,11 @@ return '<div class="card">' +
 '<div class="bean-card-head"><div><div class="name">ใบสั่งซื้อ ' + fmtDateThai(g.date) + '</div>' +
 '<div class="roast">' + g.lines.length + ' รายการ' + (allCancelled ? '' : ' • รวม ' + totalBags + ' ถุง') + (g.by ? ' • โดย ' + escapeHtml_(g.by) : '') + '</div></div>' +
 '<span class="badge">' + badge + '</span></div>' + lines +
+branches.map(function (br) {
+var first = openLines.filter(function (o) { return o.branchId === br; })[0];
+var tag = branches.length > 1 ? ' ' + (first.beanName.match(/^\[[^\]]*\]/) || [''])[0] : '';
+return '<button type="button" class="btn btn-primary btn-sm check-po-btn" data-batch-id="' + g.batchId + '" data-branch="' + br + '" style="margin-top:12px;margin-right:8px;">📋 ตรวจรับของ' + escapeHtml_(tag) + '</button>';
+}).join('') + '<div class="check-po-panel"></div>' +
 (allCancelled ? '' : '<button type="button" class="btn btn-secondary btn-sm view-po-btn" data-batch-id="' + g.batchId + '" style="margin-top:12px;margin-right:8px;">📄 ดูใบสั่งซื้อ</button>') +
 (isAdmin && !allCancelled && !anyReceived ? '<button type="button" class="btn btn-outline btn-sm cancel-po-btn" data-batch-id="' + g.batchId + '" style="margin-top:12px;color:#c62828;border-color:#c62828;">🗑️ ลบ/ยกเลิกทั้งใบสั่งซื้อ</button>' : '') +
 '</div>';
@@ -373,8 +380,12 @@ var note = lines.map(function (o) { return o.note; }).filter(Boolean)[0] || '';
 showDoc_(lines.map(function (o) { var q = Number(o.actualOrderBagQty); return { beanId: o.beanId, pairId: o.pairId, branchId: o.branchId, name: o.beanName, orderName: o.orderName, supplier: o.supplier, roast: '', bags: q, bagGram: q ? Number(o.actualOrderGram) / q : 0 }; }), note, String(g.date).slice(0, 10));
 };
 });
-body.querySelectorAll('.receive-po-btn').forEach(function (btn) {
-btn.onclick = function () { handleReceivePO_(btn.getAttribute('data-order-id'), btn); };
+body.querySelectorAll('.check-po-btn').forEach(function (btn) {
+btn.onclick = function () {
+var br = btn.getAttribute('data-branch');
+var lines = byId[btn.getAttribute('data-batch-id')].lines.filter(function (o) { return String(o.branchId) === br && (o.status === 'ORDERED' || o.status === 'PARTIALLY_RECEIVED'); });
+openCheckPanel_(btn.closest('.card').querySelector('.check-po-panel'), lines);
+};
 });
 }).catch(function (err) {
 body.innerHTML = '<div class="error-banner">โหลดรายการสั่งซื้อไม่สำเร็จ: ' + escapeHtml_(extractErrorMessage_(err)) + '</div>';
@@ -382,20 +393,58 @@ body.innerHTML = '<div class="error-banner">โหลดรายการสั
 }
 
 function statusLabel_(status) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          return { DRAFT: 'ร่าง', ORDERED: 'สั่งแล้ว รอรับ', PARTIALLY_RECEIVED: 'รับบางส่วน', RECEIVED: 'รับครบแล้ว', CANCELLED: 'ยกเลิก' }[status] || status;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          return { DRAFT: 'ร่าง', ORDERED: 'สั่งแล้ว รอรับ', PARTIALLY_RECEIVED: 'รับบางส่วน', RECEIVED: 'รับแล้ว', NOT_RECEIVED: 'ไม่ได้รับ', CANCELLED: 'ยกเลิก' }[status] || status;
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              function handleReceivePO_(orderId, btn) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  confirmDialog('รับสินค้าจากรายการสั่งซื้อ', 'ยืนยันว่าได้รับสินค้าครบตามจำนวนที่สั่งแล้วใช่หรือไม่?', 'ยืนยันรับสินค้า').then(function (ok) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if (!ok) return;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              callServerWithFeedback('receivePurchaseOrder', [{ orderId: orderId }], { button: btn }).then(function (result) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      toast(result.message, 'success');
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              renderOrderList_();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      renderCalc_();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              if (window.Pages.dashboard) window.Pages.dashboard.refresh();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }).catch(function () {});
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        });
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          }
+function receiveResultHtml_(o) {
+  if (o.status !== 'RECEIVED' && o.status !== 'NOT_RECEIVED' && o.status !== 'PARTIALLY_RECEIVED') return '';
+  if (o.receivedBagQty === null || o.receivedBagQty === undefined) return '<div class="form-hint" style="margin:2px 0 0;">' + statusLabel_(o.status) + '</div>';
+  var got = Number(o.receivedBagQty), miss = Number(o.actualOrderBagQty) - got;
+  return '<div class="form-hint" style="margin:2px 0 0;' + (miss ? 'color:#c62828;' : '') + '">ได้รับ ' + got + ' ถุง' +
+    (miss > 0 ? ' • ไม่ได้รับ ' + miss + ' ถุง' : (miss < 0 ? ' • เกิน ' + (-miss) + ' ถุง' : '')) +
+    ' • ใบส่งของ ' + escapeHtml_(o.deliveryNoteNo || '-') + (o.deliveryBagQty == null ? '' : ' (ระบุ ' + Number(o.deliveryBagQty) + ' ถุง)') +
+    (o.deliveryRemark ? ' • ' + escapeHtml_(o.deliveryRemark) : '') + '</div>';
+}
+
+function openCheckPanel_(panel, lines) {
+  panel.innerHTML = '<div style="margin-top:12px;border-top:2px solid rgba(0,0,0,.15);padding-top:10px;">' +
+    '<label class="form-label">เลขที่ใบส่งของ *</label><input class="form-control check-no">' +
+    lines.map(function (o) {
+      return '<div class="check-line" data-order-id="' + o.orderId + '" data-ordered="' + Number(o.actualOrderBagQty) + '" style="margin-top:10px;">' +
+        '<b>' + escapeHtml_(o.orderName || o.beanName) + '</b><div class="form-hint" style="margin:0;">' + escapeHtml_(o.beanName) + ' • สั่ง ' + Number(o.actualOrderBagQty) + ' ถุง</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">' +
+        '<label style="flex:1 1 90px;">ตามใบส่งของ<input class="form-control check-note" type="number" min="0" step="1" inputmode="numeric"></label>' +
+        '<label style="flex:1 1 90px;">นับได้จริง<input class="form-control check-got" type="number" min="0" step="1" inputmode="numeric"></label>' +
+        '<button type="button" class="btn btn-secondary btn-sm check-all">ครบ</button></div></div>';
+    }).join('') +
+    '<label class="form-label" style="margin-top:10px;">ของที่ไม่อยู่ในใบ หรือผิดขนาด (ไม่นับเข้าสต๊อก)</label><input class="form-control check-remark">' +
+    '<div class="form-hint">ของที่ไม่ได้กรอกหรือได้ไม่ครบ จะตัดเป็นไม่ได้รับและปิดรายการ</div>' +
+    '<button type="button" class="btn btn-primary check-save">ยืนยันรับของ</button></div>';
+  var rows = Array.prototype.slice.call(panel.querySelectorAll('.check-line'));
+  rows.forEach(function (row) {
+    row.querySelector('.check-all').onclick = function () {
+      row.querySelector('.check-note').value = row.querySelector('.check-got').value = row.getAttribute('data-ordered');
+    };
+  });
+  var save = panel.querySelector('.check-save');
+  save.onclick = function () {
+    var no = panel.querySelector('.check-no').value.trim();
+    if (!no) { toast('กรุณากรอกเลขที่ใบส่งของ', 'error'); return; }
+    var short = 0;
+    var payload = rows.map(function (row) {
+      var got = row.querySelector('.check-got').value;
+      if (Number(got) < Number(row.getAttribute('data-ordered'))) short++;
+      return { orderId: row.getAttribute('data-order-id'), noteBagQty: row.querySelector('.check-note').value, receivedBagQty: got || '0' };
+    });
+    confirmDialog('ยืนยันตรวจรับ', short ? 'มี ' + short + ' รายการได้ไม่ครบ จะตัดเป็นไม่ได้รับและปิดรายการ ย้อนกลับไม่ได้' : 'รับของครบทุกรายการ', 'ยืนยันรับของ').then(function (ok) {
+      if (!ok) return;
+      callServerWithFeedback('receiveDelivery', [{ deliveryNote: no, remark: panel.querySelector('.check-remark').value, lines: payload }], { button: save }).then(function (r) {
+        toast(r.message, 'success'); renderOrderList_(); renderCalc_();
+        if (window.Pages.dashboard) window.Pages.dashboard.refresh();
+      }).catch(function () {});
+    });
+  };
+}
 
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             window.Pages.purchaseOrder = { init: init };
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             })();
