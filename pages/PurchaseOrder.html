@@ -30,15 +30,24 @@
 .po-doc th, .po-doc td { padding:9px 8px; border-bottom:1px solid #ddd; text-align:left; font-size:15px; }
 .po-doc th.n, .po-doc td.n { text-align:right; }
 .po-doc tfoot td { font-weight:800; border-top:2px solid #222; border-bottom:0; }
+.po-opts { display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-top:18px; font-weight:700; }
+.po-opts label { display:flex; gap:8px; align-items:center; }
+.po-opts select { width:auto; }
+.po-sum { margin:12px 0 0 auto; max-width:320px; font-size:14px; }
+.po-sum div { display:flex; justify-content:space-between; gap:12px; padding:3px 8px; }
+.po-sum .po-grand { font-weight:800; font-size:17px; border-top:2px solid #222; }
 .po-doc-meta { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:6px; font-size:14px; color:#555; }
 @media (max-width:640px) {
   .po-doc { padding:16px; }
   .po-doc th:nth-child(4), .po-doc td:nth-child(4) { display:none; }
+  .po-doc.priced th:nth-child(5), .po-doc.priced td:nth-child(5) { display:none; }
+  .po-doc.priced th, .po-doc.priced td { font-size:13px; padding:8px 4px; }
   .po-row { grid-template-columns: 1fr 1fr; }
   .po-row.po-head { display:none; }
   .po-row .po-name { grid-column: 1 / -1; font-weight:800; font-size:16px; }
 }
 @media print {
+  .po-doc th:nth-child(n), .po-doc td:nth-child(n) { display:table-cell !important; }
   body * { visibility:hidden; }
   #po-doc, #po-doc * { visibility:visible; }
   #po-doc { position:absolute; left:0; top:0; width:100%; box-shadow:none; border:0; }
@@ -151,7 +160,7 @@ forecastMultiplier: st.mult, forecastUsageGram: st.forecast, safetyStockGram: st
 currentStockGram: r.currentStockGram, pendingStockGram: r.pendingStockGram,
 recommendedOrderGram: st.recGram, recommendedBagQty: st.rec, actualOrderBagQty: st.qty, note: note, batchId: batchId
 }], { button: btn, silent: true });
-done.push({ name: r.beanName, orderName: r.orderName, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
+done.push({ beanId: r.beanId, name: r.beanName, orderName: r.orderName, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
 }
 } catch (e) {
 toast('สร้างได้ ' + done.length + ' จาก ' + items.length + ' รายการ: ' + extractErrorMessage_(e), 'error');
@@ -169,22 +178,63 @@ function orderNameHtml_(name) {
 return name ? '<div style="font-size:12px;opacity:.7;">' + escapeHtml_(name) + '</div>' : '';
 }
 
-function showDoc_(items, note) {
-var d = todayISO(), bags = 0, grams = 0;
-var rowsHtml = items.map(function (it, i) {
-bags += it.bags; grams += it.bags * it.bagGram;
-return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml_(it.name) + (it.roast ? ' <span style="color:#777;">(' + escapeHtml_(it.roast) + ')</span>' : '') + orderNameHtml_(it.orderName) + '</td>' +
-'<td class="n">' + it.bags + ' ถุง</td><td class="n">' + Number(it.bagGram).toLocaleString('en-US') + ' กรัม/ถุง</td><td class="n">' + Number(it.bags * it.bagGram).toLocaleString('en-US') + ' กรัม</td></tr>';
-}).join('');
-document.getElementById('po-doc-wrap').innerHTML =
-'<div class="po-doc" id="po-doc"><h3>ใบสั่งซื้อเมล็ดกาแฟ</h3>' +
-'<div class="po-doc-meta"><span>' + escapeHtml_((App.settings && App.settings.StoreName) || 'We Are Young') + '</span><span>เลขที่ PO-' + d.replace(/-/g, '') + ' • วันที่ ' + fmtDateThai(d) + '</span></div>' +
-'<table><thead><tr><th>#</th><th>รายการ</th><th class="n">จำนวน</th><th class="n">ขนาดถุง</th><th class="n">น้ำหนักรวม</th></tr></thead><tbody>' + rowsHtml + '</tbody>' +
-'<tfoot><tr><td colspan="2">รวม</td><td class="n">' + bags + ' ถุง</td><td></td><td class="n">' + grams.toLocaleString('en-US') + ' กรัม</td></tr></tfoot></table>' +
-(note ? '<p style="margin-top:14px;font-size:14px;">หมายเหตุ: ' + escapeHtml_(note) + '</p>' : '') + '</div>' +
-'<div style="margin-top:10px;display:flex;gap:8px;"><button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>' +
-'<button type="button" class="btn btn-outline" onclick="document.getElementById(\'po-doc-wrap\').innerHTML=\'\'">ปิดใบสั่งซื้อ</button></div>';
+// ใบสั่งซื้อ: ราคาแสดงได้เฉพาะ ADMIN (ฐานข้อมูลตรวจสิทธิ์ซ้ำใน getPoPrices)
+var DOC = null;
+
+function showDoc_(items, note, date) {
+DOC = { items: items, note: note, date: date || todayISO(), prices: null, showPrice: false, vat: false };
+drawDoc_();
 document.getElementById('po-doc-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+var doc = DOC;
+if (App.currentUser && App.currentUser.role === 'ADMIN') {
+callServer('getPoPrices').then(function (prices) {
+if (DOC !== doc) return;
+doc.prices = prices || {}; drawDoc_();
+}).catch(function (e) { toast('โหลดราคาไม่สำเร็จ: ' + extractErrorMessage_(e), 'error'); });
+}
+}
+
+function money_(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function drawDoc_() {
+var d = DOC.date, bags = 0, grams = 0, sum = 0, missing = 0, price = DOC.showPrice && !!DOC.prices;
+var rowsHtml = DOC.items.map(function (it, i) {
+bags += it.bags; grams += it.bags * it.bagGram;
+var money = '';
+if (price) {
+var p = DOC.prices[it.beanId];
+if (p == null || Number(p) <= 0) { missing++; money = '<td class="n">–</td><td class="n">–</td>'; }
+else { var line = Math.round(Number(p) * it.bags * 100) / 100; sum += line; money = '<td class="n">' + money_(p) + '</td><td class="n">' + money_(line) + '</td>'; }
+}
+return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml_(it.name) + (it.roast ? ' <span style="color:#777;">(' + escapeHtml_(it.roast) + ')</span>' : '') + orderNameHtml_(it.orderName) + '</td>' +
+'<td class="n">' + it.bags + ' ถุง</td><td class="n">' + Number(it.bagGram).toLocaleString('en-US') + ' กรัม/ถุง</td><td class="n">' + Number(it.bags * it.bagGram).toLocaleString('en-US') + ' กรัม</td>' + money + '</tr>';
+}).join('');
+var totals = '<tr><td colspan="2">รวม</td><td class="n">' + bags + ' ถุง</td><td></td><td class="n">' + grams.toLocaleString('en-US') + ' กรัม</td>' +
+(price ? '<td></td><td class="n">' + money_(sum) + '</td>' : '') + '</tr>';
+var summary = '';
+if (price) {
+var vat = DOC.vat ? Math.round(sum * 7) / 100 : 0;
+summary = '<div class="po-sum">' +
+(DOC.vat ? '<div><span>ยอดก่อน VAT</span><span>' + money_(sum) + ' บาท</span></div><div><span>VAT 7%</span><span>' + money_(vat) + ' บาท</span></div>' : '') +
+'<div class="po-grand"><span>ยอดสุทธิ (' + (DOC.vat ? 'รวม VAT' : 'ไม่รวม VAT') + ')</span><span>' + money_(sum + vat) + ' บาท</span></div>' +
+(missing ? '<div style="color:#c62828;">ยังไม่รวม ' + missing + ' รายการที่ไม่มีราคา</div>' : '') + '</div>';
+}
+var controls = DOC.prices ? '<div class="po-opts">' +
+'<label><input type="checkbox" id="po-show-price"' + (DOC.showPrice ? ' checked' : '') + '> แสดงราคา</label>' +
+(DOC.showPrice ? '<label>VAT <select class="form-control" id="po-vat"><option value="0">ไม่รวม VAT</option><option value="1"' + (DOC.vat ? ' selected' : '') + '>รวม VAT 7%</option></select></label>' : '') +
+'</div>' : '';
+document.getElementById('po-doc-wrap').innerHTML = controls +
+'<div class="po-doc' + (price ? ' priced' : '') + '" id="po-doc"><h3>ใบสั่งซื้อเมล็ดกาแฟ</h3>' +
+'<div class="po-doc-meta"><span>' + escapeHtml_((App.settings && App.settings.StoreName) || 'We Are Young') + '</span><span>เลขที่ PO-' + d.replace(/-/g, '') + ' • วันที่ ' + fmtDateThai(d) + '</span></div>' +
+'<table><thead><tr><th>#</th><th>รายการ</th><th class="n">จำนวน</th><th class="n">ขนาดถุง</th><th class="n">น้ำหนักรวม</th>' + (price ? '<th class="n">ราคา/ถุง</th><th class="n">จำนวนเงิน</th>' : '') + '</tr></thead><tbody>' + rowsHtml + '</tbody>' +
+'<tfoot>' + totals + '</tfoot></table>' + summary +
+(DOC.note ? '<p style="margin-top:14px;font-size:14px;">หมายเหตุ: ' + escapeHtml_(DOC.note) + '</p>' : '') + '</div>' +
+'<div style="margin-top:10px;display:flex;gap:8px;"><button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>' +
+'<button type="button" class="btn btn-outline" id="po-close">ปิดใบสั่งซื้อ</button></div>';
+var chk = document.getElementById('po-show-price'), sel = document.getElementById('po-vat');
+if (chk) chk.onchange = function () { DOC.showPrice = chk.checked; drawDoc_(); };
+if (sel) sel.onchange = function () { DOC.vat = sel.value === '1'; drawDoc_(); };
+document.getElementById('po-close').onclick = function () { DOC = null; document.getElementById('po-doc-wrap').innerHTML = ''; };
 }
 
 function renderOrderList_() {
@@ -222,6 +272,7 @@ return '<div class="card">' +
 '<div class="bean-card-head"><div><div class="name">ใบสั่งซื้อ ' + fmtDateThai(g.date) + '</div>' +
 '<div class="roast">' + g.lines.length + ' รายการ' + (allCancelled ? '' : ' • รวม ' + totalBags + ' ถุง') + (g.by ? ' • โดย ' + escapeHtml_(g.by) : '') + '</div></div>' +
 '<span class="badge">' + badge + '</span></div>' + lines +
+(allCancelled ? '' : '<button type="button" class="btn btn-secondary btn-sm view-po-btn" data-batch-id="' + g.batchId + '" style="margin-top:12px;margin-right:8px;">📄 ดูใบสั่งซื้อ</button>') +
 (isAdmin && !allCancelled && !anyReceived ? '<button type="button" class="btn btn-outline btn-sm cancel-po-btn" data-batch-id="' + g.batchId + '" style="margin-top:12px;color:#c62828;border-color:#c62828;">🗑️ ลบ/ยกเลิกทั้งใบสั่งซื้อ</button>' : '') +
 '</div>';
 }).join('');
@@ -244,6 +295,14 @@ callServerWithFeedback('cancelPurchaseOrder', [{ batchId: btn.getAttribute('data
 toast(r.message, 'success'); renderOrderList_(); renderCalc_();
 }).catch(function () {});
 });
+};
+});
+body.querySelectorAll('.view-po-btn').forEach(function (btn) {
+btn.onclick = function () {
+var g = byId[btn.getAttribute('data-batch-id')];
+var lines = g.lines.filter(function (o) { return o.status !== 'CANCELLED'; });
+var note = lines.map(function (o) { return o.note; }).filter(Boolean)[0] || '';
+showDoc_(lines.map(function (o) { var q = Number(o.actualOrderBagQty); return { beanId: o.beanId, name: o.beanName, orderName: o.orderName, roast: '', bags: q, bagGram: q ? Number(o.actualOrderGram) / q : 0 }; }), note, String(g.date).slice(0, 10));
 };
 });
 body.querySelectorAll('.receive-po-btn').forEach(function (btn) {
