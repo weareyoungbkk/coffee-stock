@@ -8,7 +8,12 @@
                                 <div class="searchable-select" id="openbag-bean-select"></div>
                                       </div>
 
-                                            <div id="openbag-stock-info" class="form-hint" style="margin-bottom:10px;"></div>
+                                            <div class="form-group" id="openbag-size-group" hidden>
+<label class="form-label">ขนาดถุงที่เปิด *</label>
+<select class="form-control" id="openbag-size-select"></select>
+</div>
+
+<div id="openbag-stock-info" class="form-hint" style="margin-bottom:10px;"></div>
 
                                                   <div class="form-row">
                                                           <div class="form-group">
@@ -42,10 +47,33 @@
                                                                                                                                                                                                                         (function () {
                                                                                                                                                                                                                           var beanSelect = null;
                                                                                                                                                                                                                             var currentSealedGram = 0;
+var sizeBean = null;
+
+function onMainSelected(main) {
+var sizes = sizesOf_(main.beanId);
+var sel = document.getElementById('openbag-size-select');
+sel.innerHTML = (sizes.length > 1 ? '<option value="">— เลือกขนาดถุง —</option>' : '') + sizes.map(function (s) {
+return '<option value="' + s.beanId + '">ถุง ' + fmtWeight(s.bagSizeGram) + '</option>';
+}).join('');
+document.getElementById('openbag-size-group').hidden = sizes.length < 2;
+sel.onchange = function () {
+var s = sizes.filter(function (x) { return x.beanId === sel.value; })[0];
+if (s) onBeanSelected(s); else resetSize_();
+};
+if (sizes.length > 1) resetSize_(); else onBeanSelected(sizes[0]);
+}
+
+function resetSize_() {
+sizeBean = null;
+currentSealedGram = 0;
+document.getElementById('openbag-weightperbag-input').value = '';
+document.getElementById('openbag-stock-info').textContent = '';
+updateTotal();
+}
 
                                                                                                                                                                                                                               function init() {
                                                                                                                                                                                                                                   if (!beanSelect) {
-                                                                                                                                                                                                                                        beanSelect = initSearchableBeanSelect('openbag-bean-select', App.activeBeans, onBeanSelected, 'เลือกชนิดเมล็ดกาแฟ');
+                                                                                                                                                                                                                                        beanSelect = initSearchableBeanSelect('openbag-bean-select', mainBeans_(), onMainSelected, 'เลือกชนิดเมล็ดกาแฟ');
                                                                                                                                                                                                                                             }
                                                                                                                                                                                                                                                 document.getElementById('openbag-bagqty-input').value = 1;
                                                                                                                                                                                                                                                     document.getElementById('openbag-weightperbag-input').value = '';
@@ -60,9 +88,12 @@
 
                                                                                                                                                                                                                                                                                 function onBeanSelected(bean) {
                                                                                                                                                                                                                                                                                     document.getElementById('openbag-weightperbag-input').value = bean.bagSizeGram;
-                                                                                                                                                                                                                                                                                        callServer('getStockBalanceByLocation', bean.beanId).then(function (bal) {
-                                                                                                                                                                                                                                                                                              currentSealedGram = bal.sealedBagGram;
-                                                                                                                                                                                                                                                                                                    var bags = Math.floor(bal.sealedBagGram / bean.bagSizeGram);
+                                                                                                                                                                                                                                                                                        sizeBean = bean;
+currentSealedGram = 0;
+callServer('getStockBalanceByLocation', bean.beanId).then(function (bal) {
+                                                                                                                                                                                                                                                                                                    if (sizeBean !== bean) return;
+currentSealedGram = bal.sealedBagGram;
+var bags = Math.floor(bal.sealedBagGram / bean.bagSizeGram);
                                                                                                                                                                                                                                                                                                           document.getElementById('openbag-stock-info').textContent =
                                                                                                                                                                                                                                                                                                                   'สต๊อกถุงปิดคงเหลือ: ' + fmtWeight(bal.sealedBagGram) + ' (ประมาณ ' + bags + ' ถุง)';
                                                                                                                                                                                                                                                                                                                         updateTotal();
@@ -79,10 +110,12 @@
                                                                                                                                                                                                                                                                                                                                                           }
 
                                                                                                                                                                                                                                                                                                                                                             function handleSubmit() {
-                                                                                                                                                                                                                                                                                                                                                                var beanId = beanSelect.getValue();
+var mainId = beanSelect.getValue();
+var beanId = sizeBean && (sizeBean.beanId === mainId || sizeBean.mainBeanId === mainId) ? sizeBean.beanId : '';
                                                                                                                                                                                                                                                                                                                                                                     var bagQty = Number(document.getElementById('openbag-bagqty-input').value);
                                                                                                                                                                                                                                                                                                                                                                         var weightPerBag = Number(document.getElementById('openbag-weightperbag-input').value);
-                                                                                                                                                                                                                                                                                                                                                                            if (!beanId) { toast('กรุณาเลือกชนิดเมล็ดกาแฟ', 'error'); return; }
+                                                                                                                                                                                                                                                                                                                                                                            if (!mainId) { toast('กรุณาเลือกชนิดเมล็ดกาแฟ', 'error'); return; }
+if (!beanId) { toast('กรุณาเลือกขนาดถุง', 'error'); return; }
                                                                                                                                                                                                                                                                                                                                                                                 if (!bagQty || bagQty <= 0) { toast('กรุณากรอกจำนวนถุงที่เปิด', 'error'); return; }
 
                                                                                                                                                                                                                                                                                                                                                                                     var totalGram = bagQty * weightPerBag;
@@ -93,7 +126,7 @@
                                                                                                                                                                                                                                                                                                                                                                                                             var bean = App.activeBeans.filter(function (b) { return b.beanId === beanId; })[0];
 
                                                                                                                                                                                                                                                                                                                                                                                                                 confirmDialog('ยืนยันการเปิดถุงใหม่',
-                                                                                                                                                                                                                                                                                                                                                                                                                      'เปิดถุง ' + bean.beanName + '\nจำนวน ' + bagQty + ' ถุง รวม ' + fmtWeight(totalGram) + '\nใช่หรือไม่?',
+                                                                                                                                                                                                                                                                                                                                                                                                                      'เปิดถุง ' + bean.beanName + ' (ถุง ' + fmtWeight(weightPerBag) + ')' + '\nจำนวน ' + bagQty + ' ถุง รวม ' + fmtWeight(totalGram) + '\nใช่หรือไม่?',
                                                                                                                                                                                                                                                                                                                                                                                                                             'ยืนยันบันทึก').then(function (ok) {
                                                                                                                                                                                                                                                                                                                                                                                                                                   if (!ok) return;
                                                                                                                                                                                                                                                                                                                                                                                                                                         var payload = { beanId: beanId, bagQty: bagQty, weightPerBagGram: weightPerBag, note: document.getElementById('openbag-note-input').value };

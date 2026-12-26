@@ -23,7 +23,7 @@
   function init() {
     var typeSel = document.getElementById('wl-type-select');
     typeSel.innerHTML = WASTE_REASONS_CLIENT.map(function (r) { return '<option value="' + r + '">' + r + '</option>'; }).join('');
-    beanSelect = initSearchableBeanSelect('wl-bean-select', App.activeBeans, null, 'เลือกชนิดเมล็ดกาแฟ');
+    beanSelect = initSearchableBeanSelect('wl-bean-select', mainBeans_(), null, 'เลือกชนิดเมล็ดกาแฟ');
     var w = document.getElementById('wl-weight-input');
     if (!w.getAttribute('data-wired')) {
       w.setAttribute('data-wired', '1');

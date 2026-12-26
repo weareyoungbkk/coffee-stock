@@ -9,7 +9,8 @@
                             </div>
                                 <div id="count-system-stock" class="form-hint" style="margin-bottom:10px;"></div>
 
-                                    <div class="form-group">
+                                    <div id="count-sizes" hidden></div>
+<div class="form-group" id="count-sealed-group">
                                           <label class="form-label">ถุงที่ยังไม่เปิด — นับได้จริง (ถุง) *</label>
                                                 <input class="form-control" type="number" min="0" step="1" id="count-sealed-input" placeholder="0">
                                                       <div class="weight-display" id="count-sealed-diff-display"></div>
@@ -38,12 +39,14 @@
                                                                                                                       var selectedBean = null;
                                                                                                                         var systemSealedBagGram = 0;
                                                                                                                           var systemOpenPoolGram = 0;
+var groupSizes = [];
 
                                                                                                                           function init() {
                                                                                                                               if (!beanSelect) {
-                                                                                                                                    beanSelect = initSearchableBeanSelect('count-bean-select', App.activeBeans, onBeanSelected, 'เลือกชนิดเมล็ดกาแฟ');
+                                                                                                                                    beanSelect = initSearchableBeanSelect('count-bean-select', mainBeans_(), onBeanSelected, 'เลือกชนิดเมล็ดกาแฟ');
                                                                                                                                         }
                                                                                                                                             selectedBean = null;
+showSizes_([]);
                                                                                                                                                 systemSealedBagGram = 0;
                                                                                                                                                     systemOpenPoolGram = 0;
                                                                                                                                                         document.getElementById('count-sealed-input').value = '';
@@ -59,7 +62,42 @@
                                                                                                                                                                                                   '<p class="form-hint">ประวัติการตรวจนับจะดูได้จากชีต STOCK_COUNTS โดยผู้ดูแลระบบ (จะเพิ่มหน้าแสดงผลใน Version ถัดไป)</p>';
                                                                                                                                                                                                     }
 
-                                                                                                                                                                                                    function onBeanSelected(bean) {
+                                                                                                                                                                                                    function showSizes_(sizes) {
+groupSizes = sizes.length > 1 ? sizes : [];
+var box = document.getElementById('count-sizes');
+box.hidden = !groupSizes.length;
+document.getElementById('count-sealed-group').hidden = !!groupSizes.length;
+box.innerHTML = groupSizes.map(function (s) {
+return '<div class="form-group"><label class="form-label">ถุง ' + fmtWeight(s.bagSizeGram) + ' ยังไม่เปิด (ถุง) *</label>' +
+'<input class="form-control count-size" type="number" min="0" step="1" data-id="' + s.beanId + '" placeholder="0"><div class="form-hint count-size-sys"></div></div>';
+}).join('');
+box.querySelectorAll('.count-size').forEach(function (input, i) {
+callServer('getStockBalanceByLocation', groupSizes[i] && groupSizes[i].beanId).then(function (bal) {
+input.parentNode.querySelector('.count-size-sys').textContent = 'ตามระบบ: ' + Math.floor(bal.sealedBagGram / groupSizes[i].bagSizeGram) + ' ถุง';
+});
+});
+}
+
+function submitSizes_(bean) {
+var inputs = Array.prototype.slice.call(document.querySelectorAll('#count-sizes .count-size'));
+var open = document.getElementById('count-open-input').value;
+if (inputs.some(function (i) { return i.value === ''; })) { toast('กรุณากรอกจำนวนถุงให้ครบทุกขนาด ถ้าไม่มีใส่ 0', 'error'); return; }
+if (open === '') { toast('กรุณากรอกน้ำหนักส่วนที่เปิดใช้งานแล้ว', 'error'); return; }
+var lines = inputs.map(function (i, n) { return 'ถุง ' + fmtWeight(groupSizes[n].bagSizeGram) + ': ' + i.value + ' ถุง'; }).join('\n');
+confirmDialog('ยืนยันผลตรวจนับสต๊อก', bean.beanName + '\n' + lines + '\nเปิดแล้ว (รวมทุกขนาด): ' + fmtWeight(Number(open)) + '\n\nยืนยันบันทึกและปรับสต๊อกหรือไม่?', 'ยืนยันบันทึก').then(function (ok) {
+if (!ok) return;
+var payload = { mainBeanId: bean.beanId, openGram: open, reason: document.getElementById('count-reason-input').value,
+sizes: inputs.map(function (i) { return { beanId: i.getAttribute('data-id'), bags: i.value }; }) };
+callServerWithFeedback('countSizes', [payload], { button: document.getElementById('count-submit-btn') }).then(function (result) {
+toast(result.message, 'success');
+init();
+if (window.Pages.dashboard) window.Pages.dashboard.refresh();
+}).catch(function () {});
+});
+}
+
+function onBeanSelected(bean) {
+showSizes_(sizesOf_(bean.beanId));
                                                                                                                                                                                                         selectedBean = bean;
                                                                                                                                                                                                             callServer('getStockBalanceByLocation', bean.beanId).then(function (bal) {
                                                                                                                                                                                                                   systemSealedBagGram = bal.sealedBagGram;
@@ -96,6 +134,7 @@
                                                                                                                                                                                                                                                                                                                                     var sealedInput = document.getElementById('count-sealed-input').value;
                                                                                                                                                                                                                                                                                                                                         var openInput = document.getElementById('count-open-input').value;
                                                                                                                                                                                                                                                                                                                                             if (!beanId) { toast('กรุณาเลือกชนิดเมล็ดกาแฟ', 'error'); return; }
+if (groupSizes.length) { submitSizes_(mainBeans_().filter(function (b) { return b.beanId === beanId; })[0]); return; }
                                                                                                                                                                                                                                                                                                                                                 if (sealedInput === '' || sealedInput === null) { toast('กรุณากรอกจำนวนถุงที่ยังไม่เปิดที่นับได้จริง', 'error'); return; }
                                                                                                                                                                                                                                                                                                                                                     if (openInput === '' || openInput === null) { toast('กรุณากรอกน้ำหนักส่วนที่เปิดใช้งานแล้ว', 'error'); return; }
 
