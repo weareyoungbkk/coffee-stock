@@ -80,7 +80,7 @@ body.innerHTML = '<div class="loading-overlay"><span class="spinner"></span> ก
 callServer('calculateRecommendedOrders', {}).then(function (rows) {
 if (!rows.length) { body.innerHTML = '<div class="empty-state">ไม่มีเมล็ดกาแฟที่เปิดใช้งาน</div>'; return; }
 CALC.rows = rows; CALC.state = {};
-rows.forEach(function (r) { CALC.state[r.beanId] = { mult: 1, rec: r.recommendedBagQty, qty: r.recommendedBagQty, forecast: r.forecastUsageGram, safety: r.safetyStockGram, recGram: r.recommendedOrderGram }; });
+rows.forEach(function (r) { CALC.state[r.beanId] = { orderName: r.orderName || '', mult: 1, rec: r.recommendedBagQty, qty: r.recommendedBagQty, forecast: r.forecastUsageGram, safety: r.safetyStockGram, recGram: r.recommendedOrderGram }; });
 body.innerHTML = '<div class="card">' +
 '<div class="po-row po-head"><div>เมล็ดกาแฟ</div><div>ระบบแนะนำ</div><div>ตัวปรับ Forecast</div><div>สั่งจริง (ถุง)</div></div>' +
 rows.map(rowHtml_).join('') +
@@ -99,7 +99,7 @@ body.innerHTML = '<div class="error-banner">คำนวณไม่สำเร
 function rowHtml_(row) {
 var st = CALC.state[row.beanId];
 return '<div class="po-row" data-bean-id="' + row.beanId + '">' +
-'<div class="po-name"><div style="font-weight:800;">' + escapeHtml_(row.beanName) + '</div>' + orderNameHtml_(row.orderName) +
+'<div class="po-name"><div style="font-weight:800;">' + escapeHtml_(row.beanName) + '</div>' + orderNameSelect_(row) +
 '<div style="font-size:12px;opacity:.7;">สต๊อก ' + fmtWeight(row.currentStockGram) + ' • รอรับ ' + fmtWeight(row.pendingStockGram) + ' • ถุงละ ' + fmtWeight(row.bagSizeGram) + '</div></div>' +
 '<div><div class="po-rec"><span class="po-rec-val">' + st.rec + '</span> <small>ถุง</small></div>' +
 '<div style="font-size:12px;opacity:.7;">ใช้สัปดาห์ก่อน ' + fmtWeight(row.previousWeekUsageGram) + '</div></div>' +
@@ -131,6 +131,8 @@ st.rec = Math.ceil(recGram / row.bagSizeGram) || 0;
       setQty(st.rec);
       applyPair_(row);
 }
+var nameSel = el.querySelector('.po-ordername');
+if (nameSel) nameSel.onchange = function () { st.orderName = nameSel.value; };
 sel.onchange = function () { cust.style.display = sel.value === 'custom' ? '' : 'none'; recompute(); };
 cust.oninput = recompute;
 el.querySelector('.po-minus').onclick = function () { setQty(st.qty - 1); };
@@ -184,12 +186,12 @@ try {
 for (var k = 0; k < items.length; k++) {
 var r = items[k], st = CALC.state[r.beanId];
 await callServerWithFeedback('createPurchaseOrder', [{
-beanId: r.beanId, previousWeekUsageGram: r.previousWeekUsageGram, fourWeekAverageGram: r.fourWeekAverageGram,
+beanId: r.beanId, orderName: st.orderName, previousWeekUsageGram: r.previousWeekUsageGram, fourWeekAverageGram: r.fourWeekAverageGram,
 forecastMultiplier: st.mult, forecastUsageGram: st.forecast, safetyStockGram: st.safety,
 currentStockGram: r.currentStockGram, pendingStockGram: r.pendingStockGram,
 recommendedOrderGram: st.recGram, recommendedBagQty: st.rec, actualOrderBagQty: st.qty, note: note, batchId: batchId
 }], { button: btn, silent: true });
-done.push({ beanId: r.beanId, pairId: r.pairId, branchId: r.branchId, name: r.beanName, orderName: r.orderName, supplier: r.supplier, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
+done.push({ beanId: r.beanId, pairId: r.pairId, branchId: r.branchId, name: r.beanName, orderName: st.orderName, supplier: r.supplier, roast: r.roastLevel || '', bags: st.qty, bagGram: r.bagSizeGram });
 }
 } catch (e) {
 toast('สร้างได้ ' + done.length + ' จาก ' + items.length + ' รายการ: ' + extractErrorMessage_(e), 'error');
@@ -203,6 +205,16 @@ renderOrderList_();
 }
 
 // ชื่อในใบสั่งซื้อ (ไม่บังคับ) แสดงเป็นบรรทัดเล็กใต้ชื่อเมล็ด
+function orderNameSelect_(row) {
+var names = (row.orderNames || []).slice();
+if (row.orderName && names.indexOf(row.orderName) === -1) names.unshift(row.orderName);
+if (!row.orderName) names.unshift('');
+if (names.length < 2) return orderNameHtml_(row.orderName);
+return '<select class="form-control po-ordername" aria-label="ชื่อในใบสั่งซื้อ" style="margin:4px 0;">' + names.map(function (n) {
+return '<option value="' + escapeHtml_(n) + '"' + (n === (row.orderName || '') ? ' selected' : '') + '>' + escapeHtml_(n || 'ใช้ชื่อเมล็ด') + '</option>';
+}).join('') + '</select>';
+}
+
 function orderNameHtml_(name) {
 return name ? '<div style="font-size:12px;opacity:.7;">' + escapeHtml_(name) + '</div>' : '';
 }
@@ -236,7 +248,7 @@ function money_(n) { return Number(n).toLocaleString('en-US', { minimumFractionD
 function docLines_() {
     var out = [], byKey = {};
     DOC.items.forEach(function (it) {
-      var key = it.pairId ? [it.pairId, it.bagGram, it.supplier].join('|') : '';
+      var key = it.pairId ? [it.pairId, it.bagGram, it.supplier, it.orderName].join('|') : '';
       var line = key && byKey[key];
       if (!line) {
         line = { name: it.name, orderName: it.orderName, supplier: it.supplier, roast: it.roast, bags: 0, bagGram: it.bagGram, parts: [], split: '' };
